@@ -3,7 +3,7 @@ window.MC_CONFIG = {
   // 구글 시트 연결(README 2단계)에서 받은 웹 앱 주소를 따옴표 안에 붙여 넣으세요.
   // 예: 'https://script.google.com/macros/s/AKfy.../exec'
   // 비워 두면 교정과 횟수 세기는 그대로 되지만, 결과가 학생 폰에만 남습니다.
-  SERVER_URL: '',
+  SERVER_URL: 'https://script.google.com/macros/s/AKfycbyhgqC3a-EWceKvGoF5e4lTbInwLfba-PzTUAjzvkhDdya4AOprKlzCtHoJgcbh6gBVHQ/exec',
 
   // 심사위원용 안내에 나오는 예시 영상. file 은 저장소에 함께 올린 파일 이름입니다.
   SAMPLES: [
