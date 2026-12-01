@@ -232,13 +232,6 @@ textarea.in{min-height:120px;line-height:1.55;resize:vertical}
 .pip canvas,.pip img{display:block;width:88px;height:88px}
 .pip img{height:auto;max-height:150px;object-fit:contain}
 .pip span{display:block;text-align:center;font-size:11px;font-weight:700;padding:2px 0 3px;background:#000a}
-.lobby{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);max-width:420px;margin:0 auto;padding:16px;border-radius:16px;background:#000c;display:grid;gap:10px}
-.lobby b{font-size:18px}
-.lobby ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:36vh;overflow:auto}
-.lobby li{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
-.lobby li .ch{font-size:24px}
-.lobby li em{margin-left:auto;font-style:normal;font-size:13px;color:#fffa;font-weight:500}
-.lobby li.me{color:var(--tape)}
 .race{position:absolute;left:8px;right:106px;top:max(58px,calc(env(safe-area-inset-top) + 50px));display:grid;gap:3px;pointer-events:none}
 .lane{display:grid;grid-template-columns:60px 1fr 30px;align-items:center;gap:6px;padding:2px 8px;border-radius:8px;background:#0009;font-size:13px;font-weight:700}
 .lane.me{background:#870119cc;outline:1.5px solid var(--tape)}
@@ -338,6 +331,71 @@ textarea.in{min-height:120px;line-height:1.55;resize:vertical}
 .site-foot{background:var(--coal);color:#fff;margin-top:8px}
 .site-foot-in{max-width:980px;margin:0 auto;padding:22px 20px 30px;font-size:13px;line-height:1.6;color:rgba(255,255,255,.72)}
 .site-foot b{display:block;font-size:16px;color:#fff;margin-bottom:4px;letter-spacing:-.02em}
+/* 게임 대기실: 피트니스 센터 */
+.gym{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:#1F2127;color:#fff}
+.gym-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px}
+.gym-title b{display:block;font-size:16px;line-height:1.3}
+.gym-title small{font-size:13px;color:#fffb}
+.gym-scene{position:relative;flex:1;min-height:0;overflow:hidden;background:#3D4049}
+.gym-shell{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gym-sign{position:absolute;left:50%;top:1.2%;transform:translateX(-50%);padding:2px 12px;background:var(--brand);color:#fff;font-size:clamp(11px,2.6vw,15px);font-weight:800;white-space:nowrap;border-radius:3px}
+.gym-eq{position:absolute;display:block;height:auto}
+.gym-eq.rack{left:1.5%;bottom:41%;width:clamp(64px,17%,170px)}
+.gym-eq.mill{right:1.5%;bottom:41%;width:clamp(70px,19%,190px)}
+.gym-eq.ball{right:25%;bottom:40.5%;width:clamp(26px,6.5%,64px)}
+.gym-eq.bell{left:23%;bottom:41%;width:clamp(30px,8%,76px)}
+.gym-people{position:absolute;inset:0}
+.av{position:absolute;transform:translate(-50%,-100%);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;transition:left .4s,top .4s,width .4s;pointer-events:none}
+.av::after{content:"";position:absolute;left:6%;right:6%;bottom:-5px;height:13px;border-radius:50%;background:#0006;z-index:-1}
+.av-fig{width:100%;transform-origin:50% 100%;animation:av-bob 2.6s ease-in-out infinite;animation-delay:inherit}
+.av-body{display:block;width:100%;height:auto}
+.av-tag{display:flex;align-items:center;gap:3px;margin-bottom:2px;padding:1px 8px;border-radius:999px;background:#fff;color:var(--ink);font-size:clamp(11px,2.9vw,14px);font-weight:800;line-height:1.5;white-space:nowrap;box-shadow:0 1px 3px #0006}
+.av-name{overflow:hidden;text-overflow:ellipsis;max-width:9.5em}
+.av.me .av-tag{background:var(--tape)}
+.av.t .av-tag{background:var(--brand);color:#fff}
+.av-ok{display:grid;place-items:center;flex:none;width:15px;height:15px;border-radius:50%;background:var(--good);color:#fff;font-style:normal;font-size:10px}
+.av-say{position:relative;width:max-content;max-width:min(170px,44vw);margin-bottom:8px;padding:6px 10px;border-radius:12px;background:#fff;color:var(--ink);font-size:clamp(13px,3.4vw,16px);font-weight:600;line-height:1.35;text-align:center;box-shadow:0 2px 8px #0007;overflow-wrap:anywhere}
+.av-say::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.av.edge-l .av-say{justify-self:start;margin-left:-6px}
+.av.edge-l .av-say::after{left:26px}
+.av.edge-r .av-say{justify-self:end;margin-right:-6px}
+.av.edge-r .av-say::after{left:auto;right:20px}
+.av.hop .av-fig{animation:av-rep .5s ease-out 1}
+.av.fin .av-fig{animation:av-bob .6s ease-in-out infinite}
+@keyframes av-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3%)}}
+@keyframes av-rep{0%,100%{transform:scale(1,1)}40%{transform:scale(1.07,.8)}}
+.gym-log{position:absolute;left:8px;top:8px;z-index:70;max-width:min(62%,340px);list-style:none;margin:0;padding:0;display:grid;gap:4px;pointer-events:none}
+.gym-log li{justify-self:start;padding:3px 9px;border-radius:10px;background:#000b;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.gym-log li:not(:last-child){opacity:.78}
+.gym-log b{margin-right:6px;color:var(--tape)}
+.gym-log b.t{color:#FF9AA8}
+.gym-cam{position:absolute;right:8px;top:8px;z-index:70;width:clamp(72px,20vw,104px);padding:0;border:2px solid #fff9;border-radius:10px;overflow:hidden;background:#000;color:#fff}
+.gym-cam canvas{display:block;width:100%;height:auto;aspect-ratio:3/4}
+.gym-cam span{display:block;padding:2px 4px 3px;background:#000c;font-size:11px;font-weight:700;line-height:1.3}
+.gym-cam.ok{border-color:var(--good)}
+.gym-cam.ok span{background:var(--good)}
+.gym-banner{position:absolute;left:50%;top:17%;z-index:80;transform:translateX(-50%);max-width:94%;padding:7px 16px;border-radius:999px;background:#000c;font-weight:800;font-size:clamp(14px,3.8vw,19px);white-space:nowrap}
+.gym-count{position:absolute;inset:0;z-index:90;display:grid;place-items:center;font-size:min(46vw,40vh);line-height:1;color:var(--tape);text-shadow:0 4px 30px #000c;pointer-events:none}
+.gym-bar{display:grid;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom))}
+.gym-note{font-size:13px;line-height:1.45;color:#fffc}
+.gym-quick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.gym-quick .chip{flex:none;border-color:#fff5;background:#ffffff1a;color:#fff}
+.gym-say{display:grid;grid-template-columns:1fr auto;gap:8px}
+.gym-say .in{min-height:46px}
+.gym-say .btn{min-height:46px;border-color:#fff;background:transparent;color:#fff}
+.gym .btn.main.big{width:100%}
+@media(max-width:759px){.gym-log{top:32px}}
+@media(min-width:760px){.gym-bar{grid-template-columns:auto minmax(0,1fr) auto;align-items:center}.gym-note{grid-column:1/-1}.gym .btn.main.big{width:auto;min-width:200px}}
+@media(orientation:landscape) and (max-height:520px){.gym-top{padding-top:6px;padding-bottom:6px}.gym-bar{grid-template-columns:minmax(0,1fr) auto;padding-top:6px;gap:6px}.gym-quick{display:none}.gym-note{grid-column:1/-1}.gym .btn.main.big{width:auto;min-height:46px}}
+/* 캐릭터 고르기, 작은 얼굴 그림 */
+.avpick{border:0;margin:16px 0 0;padding:0}
+.avopts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.avopt{display:grid;justify-items:center;gap:2px;padding:10px 6px 8px;border:1.5px solid var(--rule);border-radius:8px;background:var(--paper);font-size:15px}
+.avopt svg{width:50px;height:auto}
+.avopt[aria-pressed="true"]{border-color:var(--brand);background:var(--tint);box-shadow:inset 0 0 0 1px var(--brand)}
+.av-face{display:inline-block;width:1.3em;height:1.2em;vertical-align:-.22em}
+.lane .road em .av-face{display:block;width:25px;height:26px}
+.mcard .chars .av-face{width:24px;height:25px}
 /* 활용 분야: 학과 카드, 넓히는 길 */
 .depts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .dept{display:grid;grid-template-columns:76px 1fr;gap:10px 14px;align-items:center;padding:14px;background:var(--paper);border:1.5px solid var(--rule);border-left:5px solid var(--brand);border-radius:8px}
@@ -415,9 +473,9 @@ textarea.in{min-height:120px;line-height:1.55;resize:vertical}
   <div class="hud-count" id="hudCount" hidden><span class="num n" id="hudN">0</span><span class="num of" id="hudOf"></span><span class="sub" id="hudSub"></span></div>
   <div class="race" id="race" hidden></div>
   <div class="pip" id="pip" hidden><img id="pipImg" alt="" hidden><canvas id="pipFig" width="168" height="168"></canvas><span>모범</span></div>
-  <div class="lobby" id="lobby" hidden><b>대기실</b><ul id="lobbyList"></ul><button class="btn main" id="btnStart" type="button">게임 시작</button></div>
   <div class="combo" id="combo"></div>
   <div class="hud-cue"><div class="cue info" id="cue" role="status" aria-live="polite"></div><div class="bar" id="bar" hidden><i id="barFill"></i></div><ol class="steps" id="steps" hidden></ol></div>
+  <section class="gym" id="gym" hidden aria-label="게임 대기실"></section>
   <div class="run-msg" id="runMsg" hidden></div>
 </section>
 <footer class="site-foot" id="siteFoot"><div class="site-foot-in">
@@ -1111,7 +1169,7 @@ const MC = (() => {
 /* QR 코드 생성: qrcode-generator 2.0.4 (c) 2009 Kazuhiko Arase, MIT License — https://github.com/kazuhikoarase/qrcode-generator */
 var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
 /* ───────────────────────── 앱 공통 ───────────────────────── */
-const VERSION = '2026.12.01';
+const VERSION = '2026.12.01-3';
 // 설정은 같은 폴더의 config.js 에서 바꾼다 (없어도 동작한다)
 const CONFIG = Object.assign({
   SERVER_URL: '',          // 구글 Apps Script 웹 앱 주소 (기록 서버). 비어 있으면 결과가 폰에만 남는다
@@ -1159,9 +1217,8 @@ const MODES = { p: { name: '연습' }, a: { name: '과제' }, e: { name: '시험
 const MODE_CARDS = [
   { m: 'p', name: '연습', desc: '모범을 보며 따라 하면 횟수를 세고, 다른 곳은 그 자리에서 말로 알려 줍니다.' },
   { m: 'a', name: '과제·시험', desc: '학생이 직접 찍어서 제출합니다. 제출한 기록과 영상은 링크를 만든 사람만 봅니다.' },
-  { m: 'g', name: '게임', desc: '같은 링크에 들어온 사람들이 동시에 시작합니다. 모범대로 먼저 채우면 1등.' },
+  { m: 'g', name: '게임', desc: '체육관 대기실에 캐릭터로 모여 이야기하다가 동시에 시작합니다. 모범대로 먼저 채우면 1등.' },
 ];
-const CHARS = ['🐯', '🐰', '🐻', '🦊', '🐼', '🐸', '🐵', '🐧', '🐨', '🦁', '🐶', '🐱'];
 const packCfg = (o) => b64u.enc(new TextEncoder().encode(JSON.stringify(o)));
 /** 링크의 c= 값을 읽어 검증된 수업 설정으로 바꾼다. 잘못된 링크면 null */
 function readCfg(s) {
@@ -1500,14 +1557,14 @@ function stepPanels() {
   const p2 = `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(4 2)">${q(14, 14)}${q(49, 14)}${q(14, 49)}<path d="M51 51h6v6h-6zM61 51h6v6h-6zM51 61h6v6h-6zM61 61h6v6h-6z" fill="#fff"/></g><g transform="translate(57 55) scale(.4)">${fig}</g><circle cx="22" cy="80" r="13" fill="#C20324"/><path d="M15 80h13M23 74l6 6-6 6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const k = SQUAT[1], a1 = Math.atan2(k[8][1] - k[10][1], k[8][0] - k[10][0]), a2 = Math.atan2(k[12][1] - k[10][1], k[12][0] - k[10][0]);
   const arc = `<path d="M${(k[10][0] + 13 * Math.cos(a1)).toFixed(1)} ${(k[10][1] + 13 * Math.sin(a1)).toFixed(1)} A13 13 0 0 0 ${(k[10][0] + 13 * Math.cos(a2)).toFixed(1)} ${(k[10][1] + 13 * Math.sin(a2)).toFixed(1)}" fill="none" stroke="#FFC82E" stroke-width="3.4" stroke-linecap="round"/>`;
-  const p3 = `<svg viewBox="0 0 100 100" aria-hidden="true">${fig}${arc}<text x="6" y="30" font-family="var(--num)" font-weight="700" font-size="34" fill="#FFC82E">3</text><text x="24" y="30" font-family="var(--num)" font-weight="700" font-size="15" fill="#fff">/10</text><rect x="50" y="6" width="44" height="18" rx="9" fill="#0F9960"/><text x="72" y="19" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">좋아요</text></svg>`;
+  const p3 = `<svg viewBox="0 0 100 100" aria-hidden="true">${fig}${arc}<text x="6" y="30" style="font-family:var(--num);font-weight:700" font-size="34" fill="#FFC82E">3</text><text x="24" y="30" style="font-family:var(--num);font-weight:700" font-size="15" fill="#fff">/10</text><rect x="50" y="6" width="44" height="18" rx="9" fill="#0F9960"/><text x="72" y="19" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">좋아요</text></svg>`;
   return [[p1, '찍어 둔 모범 영상을 올립니다', 'AI가 영상 속 동작을 읽어 기준으로 삼습니다.'], [p2, '방식을 골라 링크를 보냅니다', '연습, 과제·시험, 게임 가운데 하나. QR과 공지문이 함께 나옵니다.'], [p3, '따라 하면 맞을 때마다 셉니다', '학생이 폰 앞에서 따라 하면, 모범과 맞는 동작만 횟수로 인정합니다.']]
     .map((x, i) => `<li><div class="pic">${x[0]}</div><div><b><span class="num">${i + 1}</span> ${x[1]}</b><span>${x[2]}</span></div></li>`).join('');
 }
 const MODE_ICON = {
   p: () => `<svg viewBox="0 0 100 100" aria-hidden="true">${Fig.svg(SQUAT[1], INK_FIG)}</svg>`,
   a: () => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="27" y="8" width="46" height="84" rx="9" fill="none" stroke="#31343D" stroke-width="5"/><circle cx="50" cy="42" r="13" fill="none" stroke="#31343D" stroke-width="5"/><circle cx="50" cy="42" r="4" fill="#31343D"/><path d="M38 72l8 8 16-17" fill="none" stroke="#C20324" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  g: () => `<span class="chars" aria-hidden="true">${CHARS[0]}${CHARS[1]}<br>${CHARS[2]}${CHARS[3]}</span>`,
+  g: () => `<span class="chars" aria-hidden="true">${AV.face('m', 0)}${AV.face('f', 4)}${AV.face('t', 0)}</span>`,
 };
 
 const GATES = [
@@ -1742,7 +1799,7 @@ function drawQR(cv, text) {
 }
 function noticeText(cfg, link) {
   const d = cfg.def, goal = targetText(d, cfg.target);
-  const how = { p: '모범을 먼저 보고, 폰을 세워 둔 뒤 3m쯤 떨어져 따라 하세요. 횟수를 세고 다른 곳을 말로 알려 줍니다.', a: '모범을 먼저 보고, 폰을 세워 두고 촬영한 뒤 마음에 드는 기록을 골라 [제출]을 누르세요.', e: `촬영은 ${cfg.tries}번까지 할 수 있고, 그중 하나를 골라 제출합니다. 점수는 화면에 나오지 않습니다.`, g: '모두 들어오면 누구든 [게임 시작]을 누르세요. 모범대로 정확하게 먼저 채우는 사람이 1등입니다. 이어폰을 끼면 더 재미있습니다.' }[cfg.mode];
+  const how = { p: '모범을 먼저 보고, 폰을 세워 둔 뒤 3m쯤 떨어져 따라 하세요. 횟수를 세고 다른 곳을 말로 알려 줍니다.', a: '모범을 먼저 보고, 폰을 세워 두고 촬영한 뒤 마음에 드는 기록을 골라 [제출]을 누르세요.', e: `촬영은 ${cfg.tries}번까지 할 수 있고, 그중 하나를 골라 제출합니다. 점수는 화면에 나오지 않습니다.`, g: '캐릭터를 고르고 체육관 대기실에 들어가세요. 모두 들어오면 누구든 [게임 시작]을 누릅니다. 모범대로 정확하게 먼저 채우는 사람이 1등입니다.' }[cfg.mode];
   return `[${cfg.title}] ${d.name} ${goal} (${MODES[cfg.mode].name})\n\n아래 링크를 폰으로 열고 이름과 학번을 넣으세요.\n${how}\n앱 설치나 회원가입은 필요 없습니다. 카메라 사용을 묻는 창이 뜨면 [허용]을 눌러 주세요.\n카카오톡 안에서 카메라가 켜지지 않으면 크롬이나 사파리로 열어 주세요.\n\n${link}`;
 }
 function viewShare(link, tlink, fresh) {
@@ -1757,8 +1814,9 @@ function viewShare(link, tlink, fresh) {
       <div class="btns" style="margin-top:12px">
         <button class="btn main" id="sCopy" type="button">링크 복사</button>
         ${navigator.share ? '<button class="btn" id="sShare" type="button">단톡방에 보내기</button>' : ''}
-        <a class="btn" href="${esc(link)}" target="_blank" rel="noopener" id="sTry">학생 화면 열어 보기</a>
+        <a class="btn" href="${esc(link)}" target="_blank" rel="noopener" id="sTry">${cfg.mode === 'g' && Api.on ? '대기실 들어가 보기' : '학생 화면 열어 보기'}</a>
       </div>
+      ${cfg.mode === 'g' && Api.on ? '<p class="note" style="margin-top:8px">교수자도 이 링크로 들어갑니다. 캐릭터에서 [교수자]를 고르면 카메라 없이 대기실에 들어가, 이야기하고 게임을 시작하고 진행을 지켜볼 수 있습니다.</p>' : ''}
       <label class="f" for="sNotice">공지문 (고쳐 써도 됩니다)</label>
       <textarea class="in" id="sNotice" rows="8">${esc(noticeText(cfg, link))}</textarea>
       <div class="btns" style="margin-top:10px"><button class="btn" id="sCopyN" type="button">공지문 복사</button></div>
@@ -1811,6 +1869,7 @@ const PROS = [
   ['설치, 가입, 로그인 없음', '교수자도 학생도 링크나 QR만 엽니다. 앱 심사나 계정 관리가 필요 없습니다.'],
   ['따로 서버를 두지 않는 구조', '화면은 깃허브 페이지, 기록은 구글 스프레드시트에 쌓입니다. 무료 한도 안에서 학과 단위로 바로 운영할 수 있습니다.'],
   ['수업 전, 수업 중, 수업 뒤를 한 도구로', '연습은 예습과 복습에, 게임은 수업 중 몰입에, 과제와 시험은 평가에 씁니다. 같은 모범 영상으로 방식만 바꿔 링크를 만듭니다.'],
+  ['함께 하는 재미', '게임 방식에서는 체육관 모양의 대기실에 캐릭터로 모여 이야기를 나누다가, 누구든 시작을 누르면 모두 같은 순간에 시작합니다. 교수자는 카메라 없이 들어가 진행을 지켜봅니다.'],
   ['교수자의 채점 시간을 줄임', '현황판에서 점수가 낮은 학생이 위에 보이고, 반에서 가장 흔한 실수가 요약됩니다. 답장 초안이 기록에서 만들어지고, 엑셀용 파일로 내려받습니다.'],
   ['AI 판정과 사람의 확인을 함께', '과제·시험에서는 학생 영상을 함께 받아, 교수자가 AI 점수를 영상으로 다시 확인합니다. 시험처럼 켜면 점수를 숨기고 학번당 한 번만 받습니다.'],
   ['다른 학과로 넓히기 쉬움', '관절 각도로 나타낼 수 있는 동작이면 추가 개발 없이 모범 영상만 올리면 됩니다. 학과별 예시는 활용 분야 화면에 정리했습니다.'],
@@ -1825,6 +1884,7 @@ const LIMITS = [
   ['본인 확인 수단이 없습니다', '이름과 학번을 직접 적는 방식이라 대신 해 주는 것을 막지 못합니다.', '시험에서는 영상을 함께 받아 교수자가 확인합니다.'],
   ['기기와 브라우저의 영향을 받습니다', '첫 실행 때 10~17MB를 내려받고, 오래된 폰은 빠른 동작을 놓칠 수 있습니다. 카카오톡 안에서 열면 카메라가 막히는 경우가 있습니다.', '수업 전에 와이파이에서 한 번 열어 두고, 카메라가 안 켜지면 크롬이나 사파리로 열도록 공지문에 안내합니다.'],
   ['무료 서버의 한도 안에서 동작합니다', '수십 명이 같은 순간에 제출하면 일부가 늦어질 수 있습니다. 실제 한도는 수업 규모로 시험해 봐야 합니다.', '학생 화면이 세 번까지 다시 보내고, 게임 방은 2~6명 단위로 쓰기를 권합니다.'],
+  ['대기실 대화는 걸러 내지 않습니다', '부적절한 말을 자동으로 막는 기능이 없습니다. 대화는 같은 링크로 들어온 사람에게만 보이고, 1시간 뒤 지워지며 시트에는 남지 않습니다.', '수업에서는 교수자가 함께 들어가 지켜보는 방식을 권합니다.'],
   ['학생 영상과 기록의 관리가 필요합니다', '제출 영상은 담당 교수자 계정의 구글 드라이브에 쌓입니다. 동의 절차와 보관 기간은 수업마다 정해야 합니다.', '영상은 교수자가 켰을 때만 받고, 현황판은 주소를 가진 사람만 볼 수 있습니다.'],
   ['실제 수업에서의 효과는 아직 확인하지 못했습니다', '자동 시험과 예시 영상 시연까지 마친 단계입니다. 여러 기종의 실제 폰, 실제 수업에서의 학습 효과는 다음 단계에서 확인합니다.', ''],
 ];
@@ -1927,7 +1987,7 @@ function arcSvg(a, v, b, r, w) {
 const ART = (() => {
   const M = MC.MOTIONS, FRONT = { color: INK_FIG.color, dim: INK_FIG.color };
   const svg = (inner) => `<svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
-  const deg = (s, x, y) => `<text x="${x}" y="${y}" font-family="var(--num)" font-weight="700" font-size="15" fill="${RED}">${s}</text>`;
+  const deg = (s, x, y) => `<text x="${x}" y="${y}" style="font-family:var(--num);font-weight:700" font-size="15" fill="${RED}">${s}</text>`;
   const surf = sidePose([52, 24], [49, 37], [61, 41], [72, 37], [47, 57], [58, 67], [61, 81], { el: [37, 42], wr: [27, 38], kn: [37, 68], an: [31, 81] });
   const shoot = sidePose([53, 21], [50, 34], [61, 30], [60, 15], [49, 58], [53, 76], [49, 94], { el: [58, 35], wr: [63, 21] });
   const sit = sidePose([47, 24], [44, 38], [51, 50], [60, 58], [42, 64], [60, 64], [60, 93]);
@@ -1948,7 +2008,7 @@ const ART = (() => {
     rom: svg(Fig.svg(raise, FRONT) + arcSvg(raise[8], raise[2], raise[4], 13) + deg('120°', 70, 48)),
     dance: svg(Fig.svg(dance, INK_FIG) + `<path d="M82 34v-12l9-2v11" fill="none" stroke="${RED}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="79.5" cy="34.5" r="3" fill="${RED}"/><circle cx="88.5" cy="31.5" r="3" fill="${RED}"/>`),
     jack: svg(Fig.svg(jack, FRONT) + `<path d="M10 40l-4-4M10 52H4M90 40l4-4M90 52h6" stroke="${RED}" stroke-width="2.6" stroke-linecap="round"/>`),
-    push: svg(Fig.svg(push, INK_FIG) + `<text x="8" y="30" font-family="var(--num)" font-weight="700" font-size="30" fill="${RED}">12</text><text x="38" y="30" font-size="12" font-weight="700" fill="${INK_FIG.color}">정확</text>`),
+    push: svg(Fig.svg(push, INK_FIG) + `<text x="8" y="30" style="font-family:var(--num);font-weight:700" font-size="30" fill="${RED}">12</text><text x="38" y="30" font-size="12" font-weight="700" fill="${INK_FIG.color}">정확</text>`),
   };
 })();
 // 학과 이름은 사용자가 알려 준 동서대학교 스포츠 계열 다섯 학과. 수업 장면은 예시이며, 각 학과가 실제로 쓰는 동작은 모범 영상을 올려 확인한다
@@ -2272,6 +2332,243 @@ const Tour = (() => {
   return { mount, SCENES };
 })();
 
+/* ───────────────────────── 게임 대기실: 피트니스 센터 ───────────────────────── */
+// 같은 게임 링크로 들어온 사람들이 캐릭터로 서 있는 방이다. 머리 위에 이름이 붙고, 한 말은 말풍선으로 뜬다.
+// 학생은 카메라와 AI가 준비되는 동안 여기서 기다리고, 교수자는 카메라 없이 들어와 시작을 누르고 진행을 지켜본다.
+// 방 정보(누가 있는지, 무슨 말을 했는지, 몇 번 했는지)는 Room 이 서버에서 받아 오고, 이 파일은 그것을 그리기만 한다.
+
+// ── 캐릭터 (무브코치용으로 새로 그린 그림) ──
+const AV_KINDS = { m: '남학생', f: '여학생', t: '교수자' };
+const AV_COLORS = ['#2F6FDE', '#0F9960', '#E8A100', '#8A4FD3', '#E0527A', '#17A2B8', '#F06A25', '#5B6B7A'];     // 학생 윗옷 색 (들어온 순서대로). 빨강은 교수자만 쓴다
+const avKind = (p) => (p && AV_KINDS[p.av] ? p.av : 'm');
+const avShirt = (kind, i) => (kind === 't' ? '#C20324' : AV_COLORS[((i || 0) % AV_COLORS.length + AV_COLORS.length) % AV_COLORS.length]);
+const AV = (() => {
+  // 그림 크기는 80×160. 정면으로 선 운동선수 체형이고, 윗옷 가슴에 DSU 글자, 바지 옆에 동서대 빨간 줄이 있다.
+  const SKIN = '#F2C7A0', SKIN2 = '#E0AA82', HAIR = '#2B211D', COAL = '#31343D', LINE = '#2A2320', RED = '#C20324', DEEP = '#870119', YEL = '#FFC82E';
+  const limb = (d, w, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const dot = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const shoe = (x, w) => `<rect x="${x}" y="147" width="${w}" height="10" rx="5" fill="#fff" stroke="${COAL}" stroke-width="1.2"/><path d="M${x + 2.4} 154.2h${w - 4.8}" stroke="${RED}" stroke-width="2" stroke-linecap="round"/>`;
+  const dsu = (x, y, size, c) => `<text x="${x}" y="${y}" text-anchor="middle" fill="${c || '#fff'}" style="font-family:var(--num);font-weight:700;font-size:${size}px;letter-spacing:.4px">DSU</text>`;
+  const neck = `<rect x="35.4" y="35" width="9.2" height="14" rx="3" fill="${SKIN2}"/>`;
+  const skull = `${dot(27.3, 26.4, 2.4, SKIN2)}${dot(52.7, 26.4, 2.4, SKIN2)}<ellipse cx="40" cy="24.6" rx="12.6" ry="13.6" fill="${SKIN}"/>`;
+  const smile = `<path d="M35.8 32.4Q40 36.3 44.2 32.4" fill="none" stroke="${LINE}" stroke-width="1.6" stroke-linecap="round"/>`;
+  const eyes = `<ellipse cx="35" cy="26.6" rx="1.6" ry="2" fill="${LINE}"/><ellipse cx="45" cy="26.6" rx="1.6" ry="2" fill="${LINE}"/>`;
+  // 머리: back 은 얼굴 뒤(묶은 머리), front 는 얼굴 위(앞머리, 모자, 안경)
+  const HEAD = {
+    m: { back: '',
+      front: `<path d="M27.5 25C25.6 4.5 54.4 4.5 52.5 25C51.8 20 50 17.6 47 17C42 15 36 14.6 31.6 17.4C29.4 19.2 28.1 21.6 27.5 25Z" fill="${HAIR}"/><path d="M32.6 22.4h4.8M42.6 22.4h4.8" stroke="${HAIR}" stroke-width="1.7" stroke-linecap="round"/>${eyes}${smile}` },
+    f: { back: `<path d="M32.5 11C20.5 4.5 10.5 16 16.5 38.5C18 29 22 23.5 30 21Z" fill="${HAIR}"/>`,
+      front: `<path d="M27.5 27.5C24.2 4 55.8 4 52.5 27.5C51.6 20.6 48.6 17 44.2 17.6C40 20.8 32.2 20.6 27.5 27.5Z" fill="${HAIR}"/>${dot(30.2, 13.2, 2.6, RED)}<path d="M33 22.8h4.2M42.8 22.8h4.2" stroke="${HAIR}" stroke-width="1.3" stroke-linecap="round"/>${eyes}<path d="M33.2 25.3l-1.8-1.1M46.8 25.3l1.8-1.1" stroke="${LINE}" stroke-width="1.1" stroke-linecap="round"/>${smile}` },
+    t: { back: `<path d="M27.6 19h24.8v10.5c-1.3-3-1.7-6.2-1.9-8.2H29.5c-.2 2-.6 5.2-1.9 8.2Z" fill="#4B423C"/>`,
+      front: `<path d="M27 20.6C25.8 3.5 54.2 3.5 53 20.6Z" fill="${RED}"/><path d="M24.4 20.3Q40 14.4 55.6 20.3Q40 25.8 24.4 20.3Z" fill="${DEEP}"/>${dsu(40, 14.6, 6.6)}
+        <circle cx="35" cy="27.6" r="4.5" fill="#fff" fill-opacity=".3" stroke="${LINE}" stroke-width="1.4"/><circle cx="45" cy="27.6" r="4.5" fill="#fff" fill-opacity=".3" stroke="${LINE}" stroke-width="1.4"/><path d="M39.5 27.6h1" stroke="${LINE}" stroke-width="1.4"/>${dot(35, 27.6, 1.5, LINE)}${dot(45, 27.6, 1.5, LINE)}${smile}` },
+  };
+  const BODY = {
+    // 남학생: 넓은 어깨, 두 손을 허리에
+    m: (c) => `<path d="M27.4 98H38.8Q37.6 121 35.4 142H27.2Q26.4 120 27.4 98ZM41.2 98H52.6Q53.6 120 52.8 142H44.6Q42.4 121 41.2 98Z" fill="${SKIN}"/><path d="M27.2 137.5h8.4v10h-8.4zM44.4 137.5h8.4v10h-8.4z" fill="#fff"/>` + shoe(22.8, 16.8) + shoe(40.4, 16.8)
+      + `<path d="M25.4 83H54.6L57 110H42.6L40 100L37.4 110H23Z" fill="${COAL}"/><path d="M26.2 86L24.7 109M53.8 86L55.3 109" stroke="${RED}" stroke-width="2.2"/>`
+      + limb('M23 56.5L14.4 73.5L25 87.5', 8.8, SKIN) + limb('M57 56.5L65.6 73.5L55 87.5', 8.8, SKIN)
+      + neck + `<path d="M22 56.5Q22 49.5 29 48L35 46.5Q40 51 45 46.5L51 48Q58 49.5 58 56.5L55 87H25Z" fill="${c}"/>` + limb('M23.4 56L19.4 64.2', 10.8, c) + limb('M56.6 56L60.6 64.2', 10.8, c)
+      + dot(25.6, 88, 4.8, SKIN) + dot(54.4, 88, 4.8, SKIN) + dsu(40, 70.5, 13),
+    // 여학생: 한 손을 들어 인사
+    f: (c) => `<path d="M29.6 98H39Q38 121 36 142H29.4Q28.8 120 29.6 98ZM41 98H50.4Q51.2 120 50.6 142H44Q42 121 41 98Z" fill="${SKIN}"/><path d="M29.3 137.5h6.9v10h-6.9zM43.8 137.5h6.9v10h-6.9z" fill="#fff"/>` + shoe(24.6, 15) + shoe(40.4, 15)
+      + `<path d="M28 82H52L54.4 107H42.2L40 99L37.8 107H25.6Z" fill="${COAL}"/><path d="M28.6 85L27.1 106M51.4 85L52.9 106" stroke="${RED}" stroke-width="2"/>`
+      + limb('M26.6 57.5L21.6 77L23.6 95.5', 7.4, SKIN) + dot(23.9, 98.6, 4.3, SKIN) + limb('M53.4 57.5L63 50.5L66.4 34', 7.4, SKIN) + dot(67, 30.2, 4.4, SKIN)
+      + neck + `<path d="M25.6 57.5Q25.6 51 31.6 49.5L35.6 47.5Q40 51.5 44.4 47.5L48.4 49.5Q54.4 51 54.4 57.5L52 70Q50.6 78 52.2 85H27.8Q29.4 78 28 70Z" fill="${c}"/>` + limb('M26.8 57L24.6 63.5', 9.2, c) + limb('M53.2 57L58 53.6', 9.2, c)
+      + dsu(40, 68.5, 11.5),
+    // 교수자: 빨간 트레이닝복, 긴 바지, 호루라기, 기록판
+    t: () => `<path d="M25.4 84H54.6L53.4 148H42.4L40 104L37.6 148H26.6Z" fill="${COAL}"/><path d="M27.2 90L28.1 146M52.8 90L51.9 146" stroke="${RED}" stroke-width="2.2" stroke-linecap="round"/>` + shoe(22.8, 16.8) + shoe(40.4, 16.8)
+      + limb('M23 56.5L17.4 78L19.4 96.5', 10.8, RED) + limb('M20.4 57L14.8 78L16.8 96', 1.8, '#fff') + dot(19.8, 100.8, 4.8, SKIN)
+      + neck + `<path d="M22 56.5Q22 49.5 29 48L35 46.5Q40 51 45 46.5L51 48Q58 49.5 58 56.5L55.4 90H24.6Z" fill="${RED}"/><path d="M24.9 86H55.1L55.4 90H24.6Z" fill="${DEEP}"/><path d="M40 52V90" stroke="#fff" stroke-width="1.8"/><path d="M34.4 46.6L40 54L45.6 46.6L47.6 49.4L40 59L32.4 49.4Z" fill="${DEEP}"/>`
+      + `<path d="M45 49.5Q46.8 59 47.2 62.6" fill="none" stroke="${YEL}" stroke-width="1.6"/><circle cx="47.4" cy="65.4" r="3.3" fill="${YEL}" stroke="${LINE}" stroke-width="1"/>` + dsu(32.8, 67, 7.8)
+      + `<g transform="rotate(-7 49.5 88)"><rect x="41" y="76.5" width="17" height="22" rx="2" fill="#F1E3C2" stroke="${LINE}" stroke-width="1.3"/><rect x="46" y="74.4" width="7" height="4.2" rx="1.6" fill="${LINE}"/><path d="M44.4 83.5h10.2M44.4 87.8h10.2M44.4 92.1h6.4" stroke="${LINE}" stroke-width="1.2" stroke-linecap="round"/></g>`
+      + limb('M57 56.5L64.6 77.5L54 90', 10.8, RED) + limb('M59.8 56.5L67.2 77', 1.8, '#fff') + dot(53, 90.6, 4.8, SKIN),
+  };
+  const ok = (kind) => (AV_KINDS[kind] ? kind : 'm');
+  return {
+    /** 온몸 (80×160) */
+    full(kind, i) { kind = ok(kind); return `<svg class="av-body" viewBox="0 0 80 160" aria-hidden="true">${HEAD[kind].back}${BODY[kind](avShirt(kind, i))}${skull}${HEAD[kind].front}</svg>`; },
+    /** 얼굴과 어깨만 (순위표, 달리기 줄에 쓰는 작은 그림) */
+    face(kind, i) { kind = ok(kind); return `<svg class="av-face" viewBox="14 2 52 52" aria-hidden="true">${HEAD[kind].back}${neck}<path d="M20 60Q20 49.5 29 48L35 46.5Q40 51 45 46.5L51 48Q60 49.5 60 60Z" fill="${avShirt(kind, i)}"/>${skull}${HEAD[kind].front}</svg>`; },
+  };
+})();
+const faceOf = (p) => AV.face(avKind(p), p && p.ch);
+
+// ── 방 그림: 벽(거울, 간판), 바닥(선, 가운데 매트), 운동 기구 ──
+const GYM_ROOM = `
+<svg class="gym-shell" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  <defs><linearGradient id="gymMir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D3E1E8"/><stop offset=".45" stop-color="#F2F7F9"/><stop offset="1" stop-color="#CBDAE2"/></linearGradient></defs>
+  <rect width="100" height="56" fill="#E9E6E0"/><rect width="100" height="6" fill="#D8D4CC"/>
+  <g stroke="#A9AEB8" stroke-width="2" vector-effect="non-scaling-stroke"><rect x="5" y="13" width="27" height="35" fill="url(#gymMir)" vector-effect="non-scaling-stroke"/><rect x="36.5" y="13" width="27" height="35" fill="url(#gymMir)" vector-effect="non-scaling-stroke"/><rect x="68" y="13" width="27" height="35" fill="url(#gymMir)" vector-effect="non-scaling-stroke"/></g>
+  <rect y="50" width="100" height="1.5" fill="#C20324"/><rect y="53.4" width="100" height="2.6" fill="#24262C"/>
+  <rect y="56" width="100" height="44" fill="#3D4049"/>
+  <g stroke="#4B4E59" stroke-width="2" fill="none"><path d="M20 56L-12 100M35 56L19 100M50 56V100M65 56L81 100M80 56L112 100M0 64H100M0 77H100" vector-effect="non-scaling-stroke"/></g>
+  <ellipse cx="50" cy="80" rx="36" ry="14" fill="#C20324" fill-opacity=".14"/><ellipse cx="50" cy="80" rx="36" ry="14" fill="none" stroke="#C20324" stroke-opacity=".8" stroke-width="3" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="gym-sign">DSU 무브코치 피트니스</div>
+<svg class="gym-eq rack" viewBox="0 0 120 92" aria-hidden="true">
+  <rect x="8" y="8" width="6" height="80" rx="2" fill="#50535E"/><rect x="106" y="8" width="6" height="80" rx="2" fill="#50535E"/><rect x="6" y="34" width="108" height="5" rx="2" fill="#24262C"/><rect x="6" y="66" width="108" height="5" rx="2" fill="#24262C"/><rect x="2" y="86" width="18" height="5" rx="2" fill="#24262C"/><rect x="100" y="86" width="18" height="5" rx="2" fill="#24262C"/>
+  ${[[20, 22, '#24262C', 12], [50, 22, '#C20324', 12], [80, 22, '#24262C', 12], [17, 50, '#24262C', 16], [48, 50, '#24262C', 16], [79, 50, '#C20324', 16]].map((d) => `<rect x="${d[0] + 7}" y="${d[1] + d[3] / 2 - 2}" width="12" height="4" fill="#A2A7B1"/><rect x="${d[0]}" y="${d[1]}" width="8" height="${d[3]}" rx="2" fill="${d[2]}"/><rect x="${d[0] + 18}" y="${d[1]}" width="8" height="${d[3]}" rx="2" fill="${d[2]}"/>`).join('')}
+</svg>
+<svg class="gym-eq mill" viewBox="0 0 130 100" aria-hidden="true">
+  <path d="M97 80L106 26" stroke="#50535E" stroke-width="7" stroke-linecap="round"/><path d="M103 40L72 46" stroke="#A2A7B1" stroke-width="6" stroke-linecap="round"/>
+  <rect x="88" y="8" width="36" height="20" rx="5" fill="#24262C"/><rect x="93" y="12" width="18" height="11" rx="2" fill="#7FD1E8"/><circle cx="117" cy="17.5" r="2.6" fill="#C20324"/>
+  <rect x="8" y="78" width="112" height="13" rx="6.5" fill="#24262C"/><rect x="14" y="78" width="100" height="4" rx="2" fill="#50535E"/><rect x="8" y="88" width="112" height="3" rx="1.5" fill="#C20324"/><circle cx="18" cy="92" r="5" fill="#50535E"/><circle cx="110" cy="92" r="5" fill="#50535E"/>
+</svg>
+<svg class="gym-eq ball" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="31" r="27" fill="#6FA8C7"/><path d="M6 37Q30 48 54 37" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><ellipse cx="21" cy="19" rx="9" ry="6" fill="#fff" opacity=".4"/></svg>
+<svg class="gym-eq bell" viewBox="0 0 64 40" aria-hidden="true"><path d="M9 19C9 6 25 6 25 19" fill="none" stroke="#24262C" stroke-width="4.5"/><circle cx="17" cy="27" r="11" fill="#24262C"/><path d="M38 23C38 13 50 13 50 23" fill="none" stroke="#C20324" stroke-width="4"/><circle cx="44" cy="30" r="8.5" fill="#C20324"/></svg>`;
+const GYM_QUICK = ['안녕하세요', '준비됐어요', '파이팅!', '잠깐만요'];
+
+const Gym = {
+  on: false, watch: false, el: null, nodes: new Map(), log: [], talk: new Map(), count: null, countT: 0, raf: 0, sending: false, legacy: false, camOk: false,
+  /** 대기실을 연다. watch: 교수자(카메라 없이 지켜보는 사람) */
+  open(opt) {
+    const root = document.getElementById('gym'), cfg = App.cfg;
+    this.watch = !!(opt && opt.watch); this.on = true; this.nodes = new Map(); this.talk = new Map(); this.log = []; this.count = null; this.legacy = false; this.camOk = false;
+    root.innerHTML = `
+      <header class="gym-top"><div class="gym-title"><b>${esc(cfg.def.name)} ${esc(targetText(cfg.def, cfg.target))} 게임</b><small id="gymSub">대기실</small></div><button class="hbtn" id="gymOut" type="button">나가기</button></header>
+      <div class="gym-scene" id="gymScene">${GYM_ROOM}
+        <div class="gym-people" id="gymPeople"></div>
+        <ol class="gym-log" id="gymLog" aria-live="polite" aria-label="대화"></ol>
+        ${this.watch ? '' : '<button class="gym-cam" id="gymCamBox" type="button" aria-label="내 카메라. 누르면 앞뒤 카메라를 바꿉니다"><canvas id="gymCam" width="156" height="208"></canvas><span id="gymCamT">카메라 준비 중</span></button>'}
+        <div class="gym-banner" id="gymBanner" hidden></div>
+        <div class="gym-count num" id="gymCount" hidden></div>
+      </div>
+      <footer class="gym-bar">
+        <p class="gym-note" id="gymNote" hidden></p>
+        <div class="gym-quick">${GYM_QUICK.map((q) => `<button class="chip" type="button" data-say="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+        <form class="gym-say" id="gymSay"><input class="in" id="gymText" maxlength="40" placeholder="메시지 쓰기" autocomplete="off" enterkeyhint="send" aria-label="메시지"><button class="btn" type="submit">보내기</button></form>
+        <button class="btn main big" id="gymStart" type="button">게임 시작</button>
+      </footer>`;
+    this.el = { root, scene: $('#gymScene', root), people: $('#gymPeople', root), log: $('#gymLog', root), sub: $('#gymSub', root), banner: $('#gymBanner', root), count: $('#gymCount', root), note: $('#gymNote', root), start: $('#gymStart', root), text: $('#gymText', root), cam: $('#gymCam', root), camBox: $('#gymCamBox', root), camT: $('#gymCamT', root) };
+    root.hidden = false;
+    $('#gymOut', root).onclick = () => Run.end('button');
+    $('#gymSay', root).onsubmit = (e) => { e.preventDefault(); const v = this.el.text.value; this.el.text.value = ''; this.say(v); };
+    $$('[data-say]', root).forEach((b) => { b.onclick = () => this.say(b.dataset.say); });
+    this.el.start.onclick = async () => { this.el.start.disabled = true; if (!(await Room.startGame())) toast('시작하지 못했습니다. 다시 눌러 주세요'); if (this.on) this.el.start.disabled = false; };
+    if (this.el.camBox) this.el.camBox.onclick = () => { if (Run.stage === 'lobby') Run.flip(); };
+    this._resize = () => this.update(); window.addEventListener('resize', this._resize);
+    Room.onChat = (m, fresh) => this.heard(m, fresh);
+    this.update(); this.tick();
+  },
+  /** 촬영 화면으로 넘어갈 때 숨긴다 (방은 그대로 있다) */
+  hide() { if (!this.on) return; this.on = false; cancelAnimationFrame(this.raf); window.removeEventListener('resize', this._resize); Room.onChat = null; const r = document.getElementById('gym'); r.hidden = true; r.innerHTML = ''; this.nodes = new Map(); },
+  close() { this.hide(); },
+
+  /** 한마디 보내기 */
+  async say(text) {
+    text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!text || this.sending) return;
+    if (this.legacy) { toast('대화는 기록 서버 코드를 새로 배포한 뒤에 쓸 수 있습니다'); return; }
+    this.sending = true; this.bubble(App.pid, text);                       // 내 말풍선은 바로 띄운다
+    try { const out = await Api.call({ a: 'say', c: Room.cid, pid: App.pid, name: App.me.name, av: App.me.av || 'm', text }, 9000); if (!out || !out.ok) toast((out && out.err) || '메시지를 보내지 못했습니다'); else Room.poll(); }
+    catch (e) { toast('메시지를 보내지 못했습니다'); }
+    this.sending = false;
+  },
+  /** 서버에서 새 말이 왔다. fresh: 방금 한 말(말풍선으로 띄운다) */
+  heard(m, fresh) {
+    this.log.push(m); if (this.log.length > 40) this.log.shift();
+    if (fresh) this.bubble(m.p, m.x);
+    this.drawLog();
+  },
+  bubble(pid, text) { this.talk.set(pid, { text, until: Date.now() + 8000 }); this.update(); },
+  drawLog() {
+    if (!this.on) return;
+    this.el.log.innerHTML = this.log.slice(-4).map((m) => `<li class="${m.p === App.pid ? 'me' : ''}"><b class="${m.a === 't' ? 't' : ''}">${esc(m.n || '이름 없음')}</b>${esc(m.x)}</li>`).join('');
+  },
+
+  /** 자리 정하기: 앞줄부터 들어온 순서대로. 뒷줄일수록 작게 그린다 */
+  layout(n, W, H) {
+    const per = W < 520 ? 3 : W < 900 ? 4 : 6, cap = per * 4, show = Math.min(n, cap), rows = Math.max(1, Math.ceil(show / per)), out = [];
+    for (let i = 0; i < show; i++) {
+      const r = Math.floor(i / per), inRow = Math.min(per, show - r * per), k = i - r * per;       // r = 0 이 맨 앞줄
+      const depth = rows > 1 ? r / (rows - 1) : 0;                                               // 0 앞, 1 뒤
+      const yFront = rows > 1 ? 0.96 : 0.88, y = yFront - depth * (yFront - 0.66), s = 1 - depth * 0.3;
+      const span = 0.86 - depth * 0.12, x = 0.5 + ((k + 0.5) / inRow - 0.5) * span + (rows > 1 ? (r % 2 ? 1 : -1) * span / per / 4 : 0);     // 줄마다 반 칸씩 엇갈리게
+      out.push({ x, y, s, z: 10 + (rows - r) * 2 });
+    }
+    return { slots: out, more: n - show, rows };
+  },
+  /** 방 상태를 다시 그린다 (누가 있는지, 준비됐는지, 몇 번 했는지, 말풍선) */
+  update() {
+    if (!this.on) return;
+    const E = this.el, cfg = App.cfg, W = E.scene.clientWidth || 360, H = E.scene.clientHeight || 480, now = Date.now();
+    const list = Room.players.slice().sort((a, b) => a.ch - b.ch), L = this.layout(list.length, W, H);
+    const unit = clamp(Math.min(W / 6, H / 5.2), 38, 92) * (list.length <= 3 ? 1.45 : L.rows <= 1 ? 1.3 : L.rows === 2 ? 1.2 : L.rows === 3 ? 1.08 : 1);     // 맨 앞줄 캐릭터의 너비(px). 사람이 적으면 크게, 줄이 많으면 작게
+    const live = Room.round > 0 && Room.start > 0 && now + Room.off < Room.start + 240000;         // 이번 판이 진행 중이거나 막 끝났다
+    const inRound = live ? Room.rank() : [], seen = new Set();
+    list.slice(0, L.slots.length).forEach((p, i) => {
+      const slot = L.slots[i], kind = avKind(p); seen.add(p.pid);
+      let node = this.nodes.get(p.pid);
+      if (!node || node.dataset.kind !== kind) {
+        if (node) node.remove();
+        node = document.createElement('div'); node.className = 'av'; node.dataset.kind = kind; node.dataset.pid = p.pid;
+        node.innerHTML = `<div class="av-say" hidden></div><div class="av-tag"><span class="av-name"></span><i class="av-ok" hidden>✓</i></div><div class="av-fig">${AV.full(kind, p.ch)}</div>`;
+        node.style.animationDelay = (-(p.ch % 7) * 0.37) + 's';
+        E.people.appendChild(node); this.nodes.set(p.pid, node);
+      }
+      const me = p.pid === App.pid, rk = inRound.indexOf(p), racing = rk >= 0 && (p.good > 0 || p.fin > 0 || now + Room.off >= Room.start);
+      node.className = 'av' + (me ? ' me' : '') + (kind === 't' ? ' t' : '') + (slot.x < 0.24 ? ' edge-l' : slot.x > 0.76 ? ' edge-r' : '');
+      node.style.left = (slot.x * 100).toFixed(2) + '%'; node.style.top = (slot.y * 100).toFixed(2) + '%'; node.style.width = Math.round(unit * slot.s * (kind === 't' ? 1.08 : 1)) + 'px';
+      const name = $('.av-name', node), label = (kind === 't' ? '교수자 ' : '') + (p.name || '이름 없음') + (racing ? (p.fin ? ` ${rk + 1}등` : ` ${p.good}/${cfg.target}`) : '');
+      if (name.textContent !== label) name.textContent = label;
+      $('.av-ok', node).hidden = !(p.ready && kind !== 't' && !racing);
+      if (racing && !p.fin && node.dataset.good !== String(p.good)) { if (node.dataset.good != null && +node.dataset.good < p.good) { node.classList.remove('hop'); void node.offsetWidth; node.classList.add('hop'); } node.dataset.good = String(p.good); }
+      if (!racing) delete node.dataset.good;
+      node.classList.toggle('fin', !!(racing && p.fin));
+      const say = $('.av-say', node), tk = this.talk.get(p.pid), talking = !!(tk && tk.until > now);
+      if (talking && say.textContent !== tk.text) say.textContent = tk.text;
+      say.hidden = !talking; node.classList.toggle('talk', talking);
+      node.style.zIndex = talking ? 60 : slot.z;
+    });
+    this.nodes.forEach((node, pid) => { if (!seen.has(pid)) { node.remove(); this.nodes.delete(pid); } });
+    const n = list.length;
+    E.sub.textContent = n ? `대기실에 ${n}명${L.more > 0 ? ` (화면에는 ${L.slots.length}명)` : ''}` : '대기실에 들어가는 중…';
+    // 위쪽 알림: 경기 중인지, 끝났는지
+    let banner = '';
+    if (live && inRound.length && now + Room.off >= Room.start) {
+      const done = inRound.filter((p) => p.fin);
+      banner = done.length === inRound.length ? `이번 판 끝! 1등 ${esc(done[0].name)} ${fmtSec(done[0].fin)}` : `경기 중. ${inRound.length}명 가운데 ${done.length}명 완료`;
+    }
+    if (E.banner.innerHTML !== banner) E.banner.innerHTML = banner;
+    E.banner.hidden = !banner;
+    E.start.textContent = Room.round > 0 ? '한 판 더 시작' : '게임 시작';
+    // 예전 서버 코드면 대화와 캐릭터 구분이 안 된다
+    const note = this.legacy ? '기록 서버 코드가 예전 것이라 대화와 캐릭터 구분이 되지 않습니다. Code.gs 를 새 버전으로 배포해 주세요.' : (this.watch ? '교수자는 카메라 없이 지켜봅니다. 모두 들어오면 [게임 시작]을 누르세요.' : '');
+    if (E.note.textContent !== note) E.note.textContent = note;
+    E.note.hidden = !note;
+  },
+  /** 시작까지 남은 초를 크게 보여 준다 (교수자 화면. 학생은 이때 촬영 화면으로 넘어가 있다) */
+  countdown(at) { this.count = at; },
+  tick() {
+    if (!this.on) return;
+    const now = Date.now();
+    if (this.count) {
+      const left = Math.ceil((this.count - now) / 1000), E = this.el;
+      if (left > 0) { if (E.count.textContent !== String(left)) { E.count.textContent = String(left); if (left <= 3) Sound.count(); } E.count.hidden = false; }
+      else { E.count.hidden = true; this.count = null; Sound.go(); this.update(); }
+    }
+    if (now - this.countT > 500) {                                                   // 말풍선이 사라질 때를 놓치지 않게
+      this.countT = now;
+      let dirty = false; this.talk.forEach((tk, pid) => { if (tk.until <= now) { this.talk.delete(pid); dirty = true; } });
+      if (dirty) this.update();
+    }
+    this.raf = requestAnimationFrame(() => this.tick());
+  },
+  /** 내 카메라 작은 창 (학생). ok: 온몸이 보여 준비됐는지 */
+  cam(video, mirror, ok, text) {
+    if (!this.on || !this.el.cam) return;
+    const cv = this.el.cam, c = cv.getContext('2d'), vw = video.videoWidth, vh = video.videoHeight;
+    if (vw && vh) {
+      const k = Math.max(cv.width / vw, cv.height / vh), w = vw * k, h = vh * k;
+      c.save(); if (mirror) { c.translate(cv.width, 0); c.scale(-1, 1); } c.drawImage(video, (cv.width - w) / 2, (cv.height - h) / 2, w, h); c.restore();
+    }
+    if (this.camOk !== ok) { this.camOk = ok; this.el.camBox.classList.toggle('ok', !!ok); }
+    if (text && this.el.camT.textContent !== text) this.el.camT.textContent = text;
+  },
+  camText(text) { if (this.on && this.el.camT && this.el.camT.textContent !== text) this.el.camT.textContent = text; },
+};
+
 /* ───────────────────────── 학생: 입장 ───────────────────────── */
 const tryState = (cid) => store.get('try_' + cid, { used: 0, rid: '' });
 // 심사위원용 안내를 연 기기인지. [학생 화면 열어 보기]는 새 탭으로 열리므로, 탭이 바뀌어도 12시간 동안 기억한다.
@@ -2283,10 +2580,11 @@ function viewJoin() {
     p: Api.on ? '세트가 끝나면 결과가 교수님 현황판으로 자동 전송됩니다.' : '횟수를 세고 다른 곳을 바로 말해 줍니다.',
     a: '여러 번 찍어 보고, 가장 잘한 기록 하나를 골라 제출하세요. 제출한 기록은 교수님만 봅니다.',
     e: `촬영은 ${cfg.tries}번까지 할 수 있습니다. 남은 횟수 ${Math.max(0, left)}번. 점수는 나오지 않고 제출할 수 있는지만 알려 줍니다.`,
-    g: Api.on ? '들어가면 대기실에서 다른 사람을 기다립니다. 누구든 [게임 시작]을 누르면 모두 동시에 시작합니다.' : '정확한 동작만 셉니다. 목표를 얼마나 빨리 채우는지 겨룹니다.',
+    g: Api.on ? '들어가면 체육관 대기실에서 다른 사람을 만납니다. 누구든 [게임 시작]을 누르면 모두 동시에 시작합니다.' : '정확한 동작만 셉니다. 목표를 얼마나 빨리 채우는지 겨룹니다.',
   }[cfg.mode];
   const locked = cfg.mode === 'e' && (st.rid || left <= 0);
   const pending = locked && !st.rid && App.tries.length;       // 횟수는 다 썼지만 아직 제출 전
+  const room = cfg.mode === 'g' && Api.on;                     // 여럿이 하는 게임: 들어가기 전에 캐릭터를 고른다
   if (isJudge() && !App.me.name) App.me = { name: '심사위원', sid: '0000' };
   show(`<div class="wrap view">
     <p class="note">${esc(cfg.title)}</p>
@@ -2303,7 +2601,8 @@ function viewJoin() {
       <div><label class="f" for="jName">이름</label><input class="in" id="jName" maxlength="20" autocomplete="name" value="${esc(App.me.name)}"></div>
       <div><label class="f" for="jSid">학번</label><input class="in" id="jSid" maxlength="20" inputmode="numeric" value="${esc(App.me.sid)}"></div>
     </div>
-    <button class="btn main full" id="jGo" type="button" style="margin-top:20px">${cfg.mode === 'g' && Api.on ? '대기실 들어가기' : '카메라 켜고 시작'}</button>
+    ${room ? `<fieldset class="avpick"><legend class="f">캐릭터</legend><div class="avopts">${Object.keys(AV_KINDS).map((k) => `<button class="avopt" type="button" data-av="${k}" aria-pressed="${App.me.av === k}">${AV.full(k, k === 'f' ? 4 : 0)}<b>${AV_KINDS[k]}</b></button>`).join('')}</div><p class="note" id="jAvNote" style="margin-top:6px"></p></fieldset>` : ''}
+    <button class="btn main full" id="jGo" type="button" style="margin-top:20px">${room ? '대기실 들어가기' : '카메라 켜고 시작'}</button>
     ${cfg.mode === 'p' ? `<p class="note" style="margin-top:12px">카메라를 쓰기 어려우면 <button class="link" id="jFile" type="button">찍어 둔 영상으로 해 보기</button></p><div id="jSamples"></div>` : ''}
     <p class="note" style="margin-top:12px">자세 분석은 이 폰 안에서만 이루어집니다. ${cfg.video ? '[제출]을 누르면 촬영한 영상이 교수님께 전달됩니다.' : '영상은 저장하거나 보내지 않습니다.'}</p>`}
   </div>`, { title: cfg.title, where: MODES[cfg.mode].name });
@@ -2314,11 +2613,16 @@ function viewJoin() {
   else if (cfg.flip && Api.on) Api.call({ a: 'demoget', c: cfg.cid }, 20000).then((out) => { if (out && out.ok && out.frames && out.frames.length && out.frames.every((f) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f))) { App.flip = { cid: cfg.cid, frames: out.frames.slice(0, 16), fps: out.fps }; showFlip(); } }, () => {});
   const jb = $('#jBack'); if (jb) jb.onclick = () => viewReport(App.tries[App.tries.length - 1]);
   const go = $('#jGo'); if (!go) return;
+  let picked = room && AV_KINDS[App.me.av] ? App.me.av : '';
+  const avNote = () => { const n = $('#jAvNote'); if (n) n.textContent = picked === 't' ? '교수자는 카메라 없이 들어가 이야기하고, 게임을 시작하고, 진행을 지켜봅니다.' : picked ? '대기실에서 기다리다가, 시작하면 카메라 앞에서 따라 합니다.' : '대기실에서 보일 캐릭터를 골라 주세요.'; };
+  $$('[data-av]').forEach((b) => { b.onclick = () => { picked = b.dataset.av; $$('[data-av]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); avNote(); }; });
+  avNote();
   const who = () => {
     const name = $('#jName').value.trim(), sid = $('#jSid').value.trim();
     if (!name) { toast('이름을 넣어 주세요'); $('#jName').focus(); return false; }
     if (!sid && cfg.mode !== 'g') { toast('학번을 넣어 주세요'); $('#jSid').focus(); return false; }
-    App.me = { name, sid }; store.set('me', App.me); return true;
+    if (room && !picked) { toast('캐릭터를 골라 주세요'); return false; }
+    App.me = { name, sid, av: picked || App.me.av || '' }; store.set('me', App.me); return true;
   };
   go.onclick = () => { if (who()) Run.open(); };
   const jf = $('#jFile');
@@ -2336,23 +2640,25 @@ function viewJoin() {
 
 /* ───────────────────────── 게임 방 (같은 링크에 들어온 사람들) ───────────────────────── */
 const Room = {
-  on: false, cid: '', players: [], round: 0, start: 0, off: 0, base: -1, timer: 0, busy: false, onUpdate: null,
+  on: false, cid: '', players: [], round: 0, start: 0, off: 0, base: -1, timer: 0, busy: false, onUpdate: null, onChat: null, seq: 0,
   me: { n: 0, good: 0, ready: 0, fin: 0, round: 0 },
   open(cid) {
     if (this.on && this.cid === cid) { this.me.ready = 0; return; }
-    this.close(); this.on = true; this.cid = cid; this.players = []; this.round = 0; this.start = 0; this.base = -1;
+    this.close(); this.on = true; this.cid = cid; this.players = []; this.round = 0; this.start = 0; this.base = -1; this.seq = 0;
     this.me = { n: 0, good: 0, ready: 0, fin: 0, round: 0 }; this.loop();
   },
-  close() { this.on = false; this.onUpdate = null; clearTimeout(this.timer); },
+  close() { this.on = false; this.onUpdate = null; this.onChat = null; clearTimeout(this.timer); },
   async poll() {
     if (!this.on || this.busy) return;
     this.busy = true;
     try {
-      const t0 = Date.now(), out = await Api.call(Object.assign({ a: 'room', c: this.cid, pid: App.pid, name: App.me.name }, this.me), 9000), t1 = Date.now();
+      const t0 = Date.now(), out = await Api.call(Object.assign({ a: 'room', c: this.cid, pid: App.pid, name: App.me.name, av: App.me.av || 'm', cs: this.seq }, this.me), 9000), t1 = Date.now();
       if (out && out.ok && this.on) {
         this.off = out.now - (t0 + t1) / 2;                      // 서버 시계와 내 시계의 차이
         this.players = out.players || []; this.round = out.round; this.start = out.start;
         if (this.base < 0) this.base = out.start && out.now < out.start + 2000 ? out.round - 1 : out.round;      // 들어왔을 때 이미 지나간 판은 건너뛴다
+        Gym.legacy = !Array.isArray(out.chat);                  // 예전 서버 코드는 대화를 돌려주지 않는다
+        (out.chat || []).forEach((m) => { if (m && m.i > this.seq) { this.seq = m.i; if (this.onChat) this.onChat(m, out.now - m.t < 10000); } });
         if (this.onUpdate) this.onUpdate();
       }
     } catch (e) { /* 다음 번에 다시 */ }
@@ -2365,7 +2671,6 @@ const Room = {
   /** 이번 판 순위: 끝낸 사람(빠른 순) 다음에 진행 중인 사람(많이 한 순) */
   rank() { return this.players.filter((p) => p.round === this.round && this.round > 0).sort((a, b) => (a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.good - a.good)); },
 };
-const charOf = (p) => CHARS[(p && p.ch >= 0 ? p.ch : 0) % CHARS.length];
 
 /* ───────────────────────── 촬영 · 실시간 판정 ───────────────────────── */
 const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
@@ -2374,7 +2679,7 @@ const Run = {
   on: false, stage: '', facing: 'user', mirror: true, stream: null, wakeLock: null, busy: false,
   runner: null, rec: null, chunks: [], recMime: '', okSince: null, countEnd: 0, lastCount: 0, sayPosT: 0,
   lostSince: null, handsSince: null, stepI: -1, stepEnd: 0, stepLen: 1, tGo: 0, combo: 0, lastSaid: 0, cpuTried: false, counted: false,
-  el: {}, file: null, fileUrl: '', room: false, roomT0: 0, pipStop: null, opt: null,
+  el: {}, file: null, fileUrl: '', room: false, watch: false, roomT0: 0, pipStop: null, opt: null,
 
   /** opt.file 이 있으면 카메라 대신 그 영상을 학생 영상처럼 넣어 판정한다 */
   async open(opt) {
@@ -2383,15 +2688,15 @@ const Run = {
     if (cfg.mode === 'e') { const st = tryState(cfg.cid); if (st.rid || st.used >= cfg.tries) { toast(st.rid ? '이미 제출했습니다' : '촬영 허용 횟수를 모두 썼습니다'); return; } }
     this.exam = cfg.mode === 'e'; this.game = cfg.mode === 'g'; this.wantVideo = !this.file && !!cfg.video && (cfg.mode === 'a' || cfg.mode === 'e');
     this.room = this.game && Api.on && !this.file;                                                          // 여럿이 동시에 하는 게임
+    this.watch = this.room && App.me.av === 't';                                                            // 교수자: 카메라 없이 대기실에서 지켜본다
     this.handsEnd = !this.file && !(d.custom && (d.demo || []).some((p) => p[5][1] < p[0][1] || p[6][1] < p[0][1]));     // 손을 드는 동작이면 '손 들어 끝내기'를 끈다
-    ['run', 'vid', 'cam', 'hudBig', 'hudBigN', 'hudName', 'hudStep', 'hudCount', 'hudN', 'hudOf', 'hudSub', 'cue', 'bar', 'barFill', 'steps', 'runMsg', 'race', 'lobby', 'lobbyList', 'btnStart', 'pip', 'pipImg', 'pipFig', 'combo', 'btnFlip', 'btnEnd'].forEach((id) => { this.el[id] = document.getElementById(id); });
+    ['run', 'vid', 'cam', 'hudBig', 'hudBigN', 'hudName', 'hudStep', 'hudCount', 'hudN', 'hudOf', 'hudSub', 'cue', 'bar', 'barFill', 'steps', 'runMsg', 'race', 'pip', 'pipImg', 'pipFig', 'combo', 'btnFlip', 'btnEnd'].forEach((id) => { this.el[id] = document.getElementById(id); });
     const E = this.el;
     history.pushState({ v: 'run' }, '', location.href);
     E.run.hidden = false; document.body.style.overflow = 'hidden'; E.run.classList.toggle('game', this.game);
-    E.runMsg.hidden = true; E.hudCount.hidden = true; E.hudBig.hidden = true; E.race.hidden = true; E.lobby.hidden = true; E.steps.hidden = true;
+    E.runMsg.hidden = true; E.hudCount.hidden = true; E.hudBig.hidden = true; E.race.hidden = true; E.steps.hidden = true;
     E.hudName.textContent = `${d.name} ${targetText(d, cfg.target)}`; E.hudStep.textContent = this.file ? '찍어 둔 영상으로 보기' : MODES[cfg.mode].name;
     E.btnFlip.hidden = !!this.file; E.btnFlip.onclick = () => this.flip(); E.btnEnd.onclick = () => this.end('button');
-    E.btnStart.onclick = async () => { E.btnStart.disabled = true; if (!(await Room.startGame())) toast('시작하지 못했습니다. 다시 눌러 주세요'); E.btnStart.disabled = false; };
     // 따라 하는 동안에도 모범을 작게 같이 보여 준다
     if (this.pipStop) this.pipStop();
     const flip = App.flip && App.flip.cid === cfg.cid ? App.flip : null;
@@ -2400,9 +2705,13 @@ const Run = {
     E.cam.getContext('2d').clearRect(0, 0, E.cam.width, E.cam.height); this.errs = 0;
     Sound.unlock(); Voice.unlock();
     this.on = true; this.stage = 'load'; this.runner = null; this.rec = null; this.chunks = []; this.combo = 0; this.counted = false; this.stepI = -1;
+    if (this.room) {                               // 게임: 카메라가 준비되는 동안에도 대기실(체육관)에서 사람들을 보고 이야기할 수 있다
+      Room.open(cfg.cid); Room.onUpdate = () => this.roomUpdate(); Gym.open({ watch: this.watch }); this.roomUpdate();
+      if (this.watch) { this.stage = 'lobby'; this.wake(); return; }
+    }
     this.cue(this.file ? '영상과 AI를 준비하고 있습니다…' : '카메라와 AI를 준비하고 있습니다…', 'info'); this.bar(0.03);
     try {
-      await Promise.all([this.file ? this.openFile() : this.camera(), Pose.load((m, p) => { if (this.stage === 'load') { this.cue(m, 'info'); this.bar(p); } })]);
+      await Promise.all([this.file ? this.openFile() : this.camera(), Pose.load((m, p) => { if (this.stage === 'load') { this.cue(m, 'info'); this.bar(p); Gym.camText(p != null && p < 1 ? `준비 중 ${Math.round(p * 100)}%` : '카메라 준비 중'); } })]);
     } catch (e) { this.fail(e); return; }
     if (!this.on) { this.stopCamera(); return; }
     this.bar(null); this.wake();
@@ -2412,8 +2721,7 @@ const Run = {
       this.begin(performance.now() / 1000);
       try { await v.play(); } catch (e) { this.fail(new Error('이 영상을 재생하지 못했습니다. 다른 영상을 골라 주세요.')); return; }
     } else if (this.room) {
-      Room.open(cfg.cid); Room.onUpdate = () => this.roomUpdate();
-      this.stage = 'lobby'; E.lobby.hidden = false; this.roomUpdate();
+      this.stage = 'lobby'; this.roomUpdate();
     } else { this.stage = 'pos'; this.okSince = null; this.sayPosT = 0; }
     this.loop();
   },
@@ -2504,7 +2812,7 @@ const Run = {
     if (this.stage === 'lobby') {
       const ok = !!F && !MC.missing(F.G, d.need).length;
       Room.me.ready = ok ? 1 : 0;
-      this.cue(ok ? '준비 완료. 모두 들어오면 누구든 [게임 시작]을 누르세요' : '폰을 세워 두고, 온몸이 보이게 뒤로 가세요', ok ? 'good' : 'info');
+      Gym.cam(this.el.vid, this.mirror, ok, ok ? '준비 완료' : '온몸이 보이게');
     } else if (this.stage === 'pos') {
       const miss = F ? MC.missing(F.G, d.need) : null;
       if (F && !miss.length) {
@@ -2518,7 +2826,7 @@ const Run = {
       }
     } else if (this.stage === 'count') {
       const left = Math.ceil(this.countEnd - t);
-      if (left !== this.lastCount && left > 0) { this.lastCount = left; this.big(left); Sound.count(); Voice.say(['', '하나', '둘', '셋'][left], true); }
+      if (left !== this.lastCount && left > 0) { this.lastCount = left; this.big(left); if (left <= 3) { Sound.count(); Voice.say(['', '하나', '둘', '셋'][left], true); } }
       if (t >= this.countEnd) this.begin(t);
     } else if (this.stage === 'step') {
       this.bar(clamp(1 - (this.stepEnd - t) / this.stepLen, 0, 1));
@@ -2609,16 +2917,19 @@ const Run = {
   /** 게임: 대기실 명단과 달리기 줄을 다시 그리고, 새 판이 열렸으면 함께 시작한다 */
   roomUpdate() {
     const E = this.el; if (!this.on) return;
-    if (this.stage === 'lobby') {
-      E.lobbyList.innerHTML = Room.players.length ? Room.players.map((p) => `<li class="${p.pid === App.pid ? 'me' : ''}"><span class="ch">${charOf(p)}</span>${esc(p.name)}<em>${p.ready ? '준비 완료' : '준비 중'}</em></li>`).join('') : '<li>대기실에 들어가는 중…</li>';
-      if (Room.round > Room.base) {
+    if (this.stage === 'load' || this.stage === 'lobby') {
+      Gym.update();
+      if (Room.round > Room.base) {                // 누군가 [게임 시작]을 눌렀다
         const wait = (Room.startAt() - Date.now()) / 1000;
         Room.base = Room.round;
-        if (wait > -2) {                           // 모두 같은 시각에 시작한다
+        if (this.watch) { if (wait > -2) Gym.countdown(Room.startAt()); }
+        else if (this.stage === 'load') toast('카메라 준비가 끝나지 않아 이번 판은 지켜봅니다');
+        else if (wait > -2) {                      // 모두 같은 시각에 시작한다
           Room.me = { n: 0, good: 0, ready: 1, fin: 0, round: Room.round };
           const t = performance.now() / 1000;
           this.stage = 'count'; this.countEnd = t + Math.max(0, wait); this.roomT0 = this.countEnd; this.lastCount = 0;
-          E.lobby.hidden = true; E.btnFlip.hidden = true; this.cue('곧 시작합니다', 'info');
+          Gym.hide(); E.btnFlip.hidden = true;
+          this.cue('곧 시작합니다. 폰에서 3m 떨어져 온몸이 보이게 서세요', 'info'); Voice.say('곧 시작합니다. 뒤로 가서 온몸이 보이게 서 주세요');
         } else toast('이번 판은 이미 시작했습니다. 끝나면 다시 [게임 시작]을 누르세요');
       }
     } else this.raceDraw();
@@ -2626,11 +2937,11 @@ const Run = {
   raceDraw() {
     const E = this.el, cfg = App.cfg; if (!this.game || E.race.hidden) return;
     let list = this.room ? Room.rank() : [];
-    const mine = { pid: App.pid, name: App.me.name, good: Room.me.good, fin: 0, ch: (list.find((p) => p.pid === App.pid) || { ch: 0 }).ch };
+    const mine = { pid: App.pid, name: App.me.name, av: App.me.av, good: Room.me.good, fin: 0, ch: (list.find((p) => p.pid === App.pid) || { ch: 0 }).ch };
     list = list.filter((p) => p.pid !== App.pid); list.push(mine);
     list.sort((a, b) => (b.fin ? 1e6 - b.fin : b.good) - (a.fin ? 1e6 - a.fin : a.good));
     const top = list.slice(0, 4); if (top.indexOf(mine) < 0) top[3] = mine;
-    E.race.innerHTML = top.map((p) => { const w = clamp((p.fin ? cfg.target : p.good) / cfg.target, 0, 1) * 100; return `<div class="lane ${p.pid === App.pid ? 'me' : ''}"><span class="who">${esc(p.name)}</span><span class="road"><i style="width:${w}%"></i><em style="left:${w}%">${charOf(p)}</em></span><span class="num">${p.fin ? '끝' : p.good}</span></div>`; }).join('');
+    E.race.innerHTML = top.map((p) => { const w = clamp((p.fin ? cfg.target : p.good) / cfg.target, 0, 1) * 100; return `<div class="lane ${p.pid === App.pid ? 'me' : ''}"><span class="who">${esc(p.name)}</span><span class="road"><i style="width:${w}%"></i><em style="left:${w}%">${faceOf(p)}</em></span><span class="num">${p.fin ? '끝' : p.good}</span></div>`; }).join('');
   },
   cue(text, kind) { const c = this.el.cue; if (c.textContent !== text) c.textContent = text; const k = 'cue ' + (kind || 'info'); if (c.className !== k) c.className = k; c.hidden = !text; },
   bar(p) { const E = this.el; E.bar.hidden = p == null; if (p != null) E.barFill.style.width = Math.round(p * 100) + '%'; },
@@ -2681,13 +2992,13 @@ const Run = {
   /** 화면·카메라 정리 (결과 없이 나갈 때도 쓴다) */
   close() {
     this.on = false; this.stage = 'end';
-    this.stopCamera(); this.unwake(); Voice.stop();
+    this.stopCamera(); this.unwake(); Voice.stop(); Gym.close();
     if (this.pipStop) { this.pipStop(); this.pipStop = null; }
     if (this.rec) { try { this.rec.stop(); } catch (e) { /* 무시 */ } this.rec = null; }
     document.getElementById('run').hidden = true; document.body.style.overflow = '';
   },
   fail(err) {
-    this.on = false; this.stopCamera(); this.bar(null);
+    this.on = false; this.stopCamera(); this.bar(null); Gym.close();
     const E = this.el, name = (err && err.name) || '', inApp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
     Room.close();
     let title = '시작하지 못했습니다', body = esc((err && err.message) || '알 수 없는 오류');
@@ -2761,8 +3072,8 @@ function viewReport(att) {
     head = `<h1>${att.i}번째 촬영이 끝났습니다</h1>
       <div class="verdict ${att.ok ? 'ok' : 'no'}"><b>${att.ok ? '제출할 수 있습니다' : '제출할 수 없습니다'}</b><p>${att.ok ? '목표한 동작이 모두 인식되었습니다. 점수는 교수님만 볼 수 있습니다.' : `목표 ${esc(targetText(d, cfg.target))} 가운데 일부만 인식되었습니다. 온몸이 화면에 들어오게 하고 다시 촬영해 주세요.`}</p></div>`;
   } else if (mode === 'g') {
-    const meCh = charOf(Room.players.find((p) => p.pid === App.pid));
-    head = `<h1>${meCh} ${att.ok ? '완주!' : '끝까지 채우지 못했습니다'}</h1>
+    const mp = Room.players.find((p) => p.pid === App.pid);
+    head = `<h1>${mp ? faceOf(mp) + ' ' : ''}${att.ok ? '완주!' : '끝까지 채우지 못했습니다'}</h1>
       <div class="score"><span class="num">${att.ok ? esc(res.dur) : '-'}</span><span class="unit">초</span><div class="meta">정확 ${esc(res.good)}회 / 전체 ${esc(res.n)}회<br>정확도 ${esc(res.score)}점</div></div>`;
   } else {
     head = `<h1>${esc(d.name)} 결과</h1>${scoreHead(dt, res.score, res.n, res.good, res.dur)}`;
@@ -2788,7 +3099,7 @@ function viewReport(att) {
   const say = (html) => { sent.hidden = false; sent.innerHTML = html; };
   const again = $('#rAgain'); if (again) again.onclick = () => Run.open();
   if ($('#rRoom')) {                             // 게임: 다른 사람이 끝나는 대로 순위가 채워진다
-    const drawRoom = () => { const ol = $('#rRoom'); if (!ol) return; const rows = Room.rank(); ol.innerHTML = rows.length ? rows.map((p, i) => `<li class="${p.pid === App.pid ? 'me' : ''}"><span class="num">${p.fin ? i + 1 : '-'}</span><span>${charOf(p)} ${esc(p.name)}</span><span class="tm">${p.fin ? esc(p.fin) + '초' : esc(p.good) + '회째'}</span></li>`).join('') : '<li class="note" style="display:block">순위를 불러오는 중…</li>'; };
+    const drawRoom = () => { const ol = $('#rRoom'); if (!ol) return; const rows = Room.rank(); ol.innerHTML = rows.length ? rows.map((p, i) => `<li class="${p.pid === App.pid ? 'me' : ''}"><span class="num">${p.fin ? i + 1 : '-'}</span><span>${faceOf(p)} ${esc(p.name)}</span><span class="tm">${p.fin ? esc(p.fin) + '초' : esc(p.good) + '회째'}</span></li>`).join('') : '<li class="note" style="display:block">순위를 불러오는 중…</li>'; };
     Room.onUpdate = drawRoom; drawRoom(); App.stops.push(() => { if (Room.onUpdate === drawRoom) Room.onUpdate = null; });
   }
   const share = $('#rShare'); if (share) share.onclick = () => {

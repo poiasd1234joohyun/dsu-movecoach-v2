@@ -40,7 +40,7 @@ function doPost(e) {
   let res;
   try {
     switch (p && p.a) {
-      case 'ping': res = { ok: true, v: 1 }; break;
+      case 'ping': res = { ok: true, v: 2 }; break;
       case 'submit': res = submit_(p); break;       // 학생: 결과 제출
       case 'video': res = saveVideo_(p); break;     // 학생: 제출한 기록에 영상 붙이기
       case 'get': res = getOne_(p); break;          // 학생: 접수번호로 내 결과·답장 보기
@@ -48,6 +48,7 @@ function doPost(e) {
       case 'demoget': res = demoGet_(p); break;     // 학생: 모범 장면 보기
       case 'room': res = room_(p); break;           // 게임: 대기실·진행 상황 주고받기
       case 'start': res = start_(p); break;         // 게임: 모두 동시에 시작
+      case 'say': res = say_(p); break;             // 게임: 대기실에서 한마디
       case 'demoset': res = demoSet_(p); break;     // 교수: 모범 장면 올리기
       case 'list': res = list_(p); break;           // 교수: 내 수업 기록 전체
       case 'reply': res = reply_(p); break;         // 교수: 답장·체크 저장
@@ -262,7 +263,10 @@ function demoGet_(p) {
 }
 
 // ── 게임 방 ──────────────────────────────────────────────────
-// 같은 링크에 들어온 사람들의 이름·진행 횟수를 잠깐(90초) 기억해 서로 보여 주고, 시작 시각을 맞춘다. 시트에는 쓰지 않는다.
+// 같은 링크에 들어온 사람들의 이름·캐릭터·진행 횟수를 잠깐(90초) 기억해 서로 보여 주고, 시작 시각을 맞춘다.
+// 대기실에서 나눈 말은 최근 30개만 1시간 동안 기억한다. 방 정보와 대화는 시트에 쓰지 않는다.
+const START_DELAY_MS = 10000;                           // [게임 시작]을 누른 뒤 실제로 시작하기까지 (폰에서 물러설 시간)
+const AV_KINDS = { m: 1, f: 1, t: 1 };                  // 캐릭터: 남학생, 여학생, 교수자
 function roomIds_(p) {
   const cid = String(p.c || '').replace(/[^a-z0-9]/g, '');
   const pid = String(p.pid || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 12);
@@ -280,18 +284,40 @@ function room_(p) {
       if (idx.indexOf(id.pid) < 0) { idx.push(id.pid); if (idx.length > 60) idx = idx.slice(-60); cache.put(id.base + 'idx', JSON.stringify(idx), 21600); }
     } finally { lock.releaseLock(); }
   }
-  const me = { name: clean_(p.name, 20), n: num_(p.n, 0, 9999), good: num_(p.good, 0, 9999), ready: p.ready ? 1 : 0, fin: num_(p.fin, 0, 9999), round: num_(p.round, 0, 1e9) };
+  const me = { name: clean_(p.name, 20), av: AV_KINDS[p.av] ? p.av : 'm', n: num_(p.n, 0, 9999), good: num_(p.good, 0, 9999), ready: p.ready ? 1 : 0, fin: num_(p.fin, 0, 9999), round: num_(p.round, 0, 1e9) };
   cache.put(id.base + 'p:' + id.pid, JSON.stringify(me), 90);
-  const got = cache.getAll(idx.map(function (x) { return id.base + 'p:' + x; }).concat([id.base + 'st']));
+  const got = cache.getAll(idx.map(function (x) { return id.base + 'p:' + x; }).concat([id.base + 'st', id.base + 'chat']));
   const st = got[id.base + 'st'] ? JSON.parse(got[id.base + 'st']) : { round: 0, start: 0 };
   const players = [];
   idx.forEach(function (x, i) {
     const v = got[id.base + 'p:' + x];
     if (!v) return;                                    // 90초 동안 소식이 없으면 나간 것으로 본다
     const o = JSON.parse(v);
-    players.push({ pid: x, ch: i, name: o.name, n: o.n, good: o.good, ready: o.ready, fin: o.fin, round: o.round });
+    players.push({ pid: x, ch: i, name: o.name, av: o.av || 'm', n: o.n, good: o.good, ready: o.ready, fin: o.fin, round: o.round });
   });
-  return { ok: true, now: Date.now(), round: st.round, start: st.start, players: players };
+  const since = num_(p.cs, 0, 1e12);                    // 이 사람이 이미 본 마지막 말의 번호
+  const chat = (got[id.base + 'chat'] ? JSON.parse(got[id.base + 'chat']) : []).filter(function (m) { return m.i > since; });
+  return { ok: true, now: Date.now(), round: st.round, start: st.start, players: players, chat: chat };
+}
+/** 대기실에서 한마디. 말한 사람의 캐릭터 머리 위에 말풍선으로 뜬다 */
+function say_(p) {
+  const id = roomIds_(p), cache = CacheService.getScriptCache();
+  const text = String(p.text == null ? '' : p.text).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (!text) throw new Error('보낼 말이 없습니다.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const now = Date.now();
+    let chat = JSON.parse(cache.get(id.base + 'chat') || '[]');
+    for (let i = chat.length - 1; i >= 0; i--) {
+      if (chat[i].p === id.pid) { if (now - chat[i].t < 700) throw new Error('조금 천천히 보내 주세요.'); break; }
+    }
+    const m = { i: (chat.length ? chat[chat.length - 1].i : 0) + 1, p: id.pid, n: clean_(p.name, 20), a: AV_KINDS[p.av] ? p.av : 'm', x: text, t: now };
+    chat.push(m);
+    if (chat.length > 30) chat = chat.slice(-30);
+    cache.put(id.base + 'chat', JSON.stringify(chat), 3600);
+    return { ok: true, now: now, i: m.i };
+  } finally { lock.releaseLock(); }
 }
 function start_(p) {
   const id = roomIds_(p), cache = CacheService.getScriptCache();
@@ -300,8 +326,8 @@ function start_(p) {
   try {
     const now = Date.now();
     let st = JSON.parse(cache.get(id.base + 'st') || '{"round":0,"start":0}');
-    if (st.start && now < st.start + 8000) return { ok: true, now: now, round: st.round, start: st.start };   // 방금 다른 사람이 눌렀다
-    st = { round: (st.round || 0) + 1, start: now + 6000 };                                                  // 6초 뒤에 모두 함께 시작
+    if (st.start && now < st.start + 8000) return { ok: true, now: now, round: st.round, start: st.start };   // 방금 다른 사람이 눌렀다 (같은 판으로 본다)
+    st = { round: (st.round || 0) + 1, start: now + START_DELAY_MS };                                        // 10초 뒤에 모두 함께 시작
     cache.put(id.base + 'st', JSON.stringify(st), 21600);
     return { ok: true, now: now, round: st.round, start: st.start };
   } finally { lock.releaseLock(); }
