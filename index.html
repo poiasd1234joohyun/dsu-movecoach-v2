@@ -288,6 +288,21 @@ h2{font-size:18px;font-weight:800;letter-spacing:-.01em}
 .qa details[open] summary::after{transform:rotate(-135deg);top:23px}
 .qa details p{padding:0 2px 16px;font-size:15px;line-height:1.68;color:var(--muted);max-width:46em}
 
+/* 준비된 동작 고르기, 만든 사람들 */
+.pick-h{margin-top:22px;margin-bottom:8px;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.cat-h{margin:18px 0 8px;font-size:14px;font-weight:800;color:var(--brand);letter-spacing:0}
+.cat-h:first-of-type{margin-top:12px}
+@media(min-width:620px){main .tiles{grid-template-columns:repeat(4,1fr)}}
+.hero-what{margin:2px 0 0!important;min-height:1.5em;font-size:13.5px!important;color:var(--tape)!important}
+.team{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 0;padding:0}
+@media(min-width:760px){.team{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+.team li{display:flex;flex-direction:column;padding:14px 16px 16px;background:var(--paper);border:1.5px solid var(--rule);border-top:4px solid var(--coal);border-radius:0 0 8px 8px}
+.team li:first-child{border-top-color:var(--brand)}
+.team small{font-size:12.5px;font-weight:700;color:var(--muted)}
+.team li:first-child small{color:var(--brand)}
+.team b{margin-top:2px;font-size:18px;letter-spacing:-.02em}
+.team span{font-size:14px;color:var(--muted)}
+
 /* 입력 */
 label.f{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
 .in{width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);font-size:16px}
@@ -671,7 +686,8 @@ textarea.in{min-height:120px;line-height:1.55;resize:vertical}
 </section>
 <footer class="site-foot" id="siteFoot"><div class="site-foot-in">
   <b>DSU 무브코치</b>
-  <p>동서대학교 스포츠레저학과에서 만든 실기 수업 도구입니다. DSU AI 챌린지 2026 출품작.</p>
+  <p>동서대학교 스포츠레저학과, 운동처방학과, 게임학과, 생활스포츠지도학과 교수가 함께 만든 실기 수업 도구입니다. DSU AI 챌린지 2026 출품작.</p>
+  <p>책임연구자 최주현(스포츠레저학과) · 김성겸(운동처방학과) · 권경수(게임학과) · 양동석(생활스포츠지도학과)</p>
   <p>자세 분석은 모두 기기 안에서 이루어지며 외부 AI를 호출하지 않습니다. <span id="ver"></span></p>
 </div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -733,6 +749,12 @@ const MC = (() => {
       if (ca >= 0.5 && cb >= 0.5) { V[k] = (V[a] * ca + V[b] * cb) / (ca + cb); C[k] = (ca + cb) / 2; }
       else if (ca >= cb) { V[k] = V[a]; C[k] = ca; } else { V[k] = V[b]; C[k] = cb; }
     }
+    // 한 다리씩 쓰는 동작(걷기, 한 발 서기, 수평 균형)용: 좌우 가운데 더 굽힌 쪽(Min)과 더 편 쪽(Max). MinSide: 더 굽힌 쪽이 오른쪽이면 1
+    for (const b of ['knee', 'hip']) {
+      const a = V[b + 'L'], c = V[b + 'R'], ca = C[b + 'L'], cc = C[b + 'R'], okA = ca >= 0.4 && isFinite(a), okC = cc >= 0.4 && isFinite(c);
+      if (okA && okC) { V[b + 'Min'] = Math.min(a, c); V[b + 'Max'] = Math.max(a, c); C[b + 'Min'] = C[b + 'Max'] = Math.min(ca, cc); V[b + 'MinSide'] = c < a ? 1 : 0; }
+      else { V[b + 'Min'] = V[b + 'Max'] = okA ? a : okC ? c : NaN; C[b + 'Min'] = C[b + 'Max'] = (okA || okC) ? Math.max(ca, cc) * 0.6 : 0; V[b + 'MinSide'] = okC && !okA ? 1 : 0; }
+    }
     // 상체 기울기: 수직에서 벗어난 각도 (0 = 똑바로 섬, 90 = 수평)
     const sm = mid(w[11], w[12]), hm = mid(w[23], w[24]);
     const tl = d3(sm, hm);
@@ -743,6 +765,9 @@ const MC = (() => {
     const frontal = sw ? Math.abs(w[11].x - w[12].x) / sw : 0;
     V.kneeGap = ad > 0.12 ? d3(w[25], w[26]) / ad : NaN;
     C.kneeGap = (frontal >= 0.7 && ad > 0.12) ? Math.min(vis(n[25]), vis(n[26]), vis(n[27]), vis(n[28])) : 0;
+    // 발 간격: 발목 사이 거리 ÷ 어깨너비 (정면을 볼 때만 믿는다). 든 발 높이: 두 발목의 높이 차 ÷ 몸통 길이
+    V.stance = sw ? ad / sw : NaN; C.stance = frontal >= 0.7 ? Math.min(vis(n[27]), vis(n[28])) : 0;
+    V.footLift = tl ? Math.abs(w[27].y - w[28].y) / tl : NaN; C.footLift = Math.min(vis(n[27]), vis(n[28]));
     // 엎드린 자세에서 엉덩이가 처졌는지(+)/솟았는지(−): 어깨–발목 선 기준, 화면 좌표
     {
       const L = C.lineL >= C.lineR, S = n[L ? 11 : 12], H = n[L ? 23 : 24], A = n[L ? 27 : 28];
@@ -780,7 +805,7 @@ const MC = (() => {
   }
 
   // ── 교정 문구 ─────────────────────────────────────────────
-  const JOINT_KO = { knee: '무릎', kneeL: '왼쪽 무릎', kneeR: '오른쪽 무릎', elbow: '팔꿈치', elbowL: '왼쪽 팔꿈치', elbowR: '오른쪽 팔꿈치', hip: '고관절', hipL: '왼쪽 고관절', hipR: '오른쪽 고관절', shoulder: '팔', shoulderL: '왼팔', shoulderR: '오른팔', lean: '상체', line: '몸통' };
+  const JOINT_KO = { kneeMin: '무릎', kneeMax: '디딘 다리 무릎', hipMin: '고관절', hipMax: '뒷다리', footLift: '든 발 높이', stance: '발 간격', knee: '무릎', kneeL: '왼쪽 무릎', kneeR: '오른쪽 무릎', elbow: '팔꿈치', elbowL: '왼쪽 팔꿈치', elbowR: '오른쪽 팔꿈치', hip: '고관절', hipL: '왼쪽 고관절', hipR: '오른쪽 고관절', shoulder: '팔', shoulderL: '왼팔', shoulderR: '오른팔', lean: '상체', line: '몸통' };
   const EUL = (word) => { const c = word.charCodeAt(word.length - 1); return (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28) ? '을' : '를'; };
   /** 기준보다 각도가 큼(big=true)/작음일 때 할 말 */
   function jointCue(j, big) {
@@ -896,6 +921,7 @@ const MC = (() => {
         s = Math.max(0, Math.round(s));
         const rec = { v: Math.round(cur.ext), dur: r1(dur), ok: flags.length ? 0 : 1, f: flags, s };
         if (Object.keys(vals).length) rec.x = vals;
+        if (P.side && cur.snap && cur.snap.V[P.side] != null) rec.sd = cur.snap.V[P.side] ? 'R' : 'L';       // 걷기처럼 좌우가 번갈아 나오는 동작: 이번이 어느 쪽이었는지
         reps.push(rec); flags.forEach(addFault);
         if (rec.ok) good++;
         ev.push({ type: 'rep', n: reps.length, good, ok: !!rec.ok, flags, cue, rec });
@@ -1058,7 +1084,7 @@ const MC = (() => {
         const a = dt ? 1 - Math.exp(-dt / 0.1) : 1;
         for (const k in F.V) {
           const v = F.V[k];
-          if (k === 'shY' || k === 'torso2' || k === 'handsUp') { S[k] = v; continue; }     // 압박 신호는 판정기 안에서 따로 거른다
+          if (k === 'shY' || k === 'torso2' || k === 'handsUp' || k === 'kneeMinSide' || k === 'hipMinSide') { S[k] = v; continue; }     // 압박 신호는 판정기 안에서 따로 거른다
           if (!isFinite(v) || !(F.C[k] >= 0.35)) continue;
           S[k] = S[k] == null || !isFinite(S[k]) ? v : S[k] + (v - S[k]) * a;
         }
@@ -1231,7 +1257,45 @@ const MC = (() => {
     plank: [side([80, 60], [70, 66], [70, 90], [86, 90], [42, 75], [26, 80], [8, 86])],
     compress: [side([66, 24], [58, 34], [62, 54], [66, 74], [30, 62], [34, 90], [12, 92]), side([66, 30], [58, 40], [62, 58], [66, 78], [30, 63], [34, 90], [12, 92])],
   };
-  const LEG = ['sh', 'hip', 'kn', 'an'];
+  // 각도로 그리는 옆모습(오른쪽을 봄). t: 몸통이 앞으로 기운 각, th/sh: 허벅지/정강이가 아래쪽 수직에서 앞으로 벗어난 각, ua/fa: 위팔/아래팔. thL·shL·uaL·faL 은 카메라 반대쪽
+  const RAD = Math.PI / 180, rp = (q) => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10];
+  const seg = (q, a, l) => [q[0] + Math.sin(a * RAD) * l, q[1] + Math.cos(a * RAD) * l];
+  function fig(o) {
+    let hip, kn, an;
+    if (o.hip) { hip = o.hip; kn = seg(hip, o.th, 21); an = seg(kn, o.sh, 21); }
+    else { an = o.an || [50, 94]; kn = seg(an, o.sh + 180, 21); hip = seg(kn, o.th + 180, 21); }
+    const sh = seg(hip, 180 - o.t, 28), nose = seg(sh, 180 - (o.hd == null ? o.t + 6 : o.hd), 15);
+    const ua = o.ua || 0, fa = o.fa == null ? ua : o.fa, el = seg(sh, ua, 14), wr = seg(el, fa, 13);
+    const far = (q) => [q[0] - 2, q[1] - 1], hipL = far(hip), shL = far(sh);
+    const knL = o.thL == null ? far(kn) : seg(hipL, o.thL, 21), anL = o.thL == null ? far(an) : seg(knL, o.shL == null ? o.sh : o.shL, 21);
+    const elL = o.uaL == null ? far(el) : seg(shL, o.uaL, 14), wrL = o.uaL == null ? far(wr) : seg(elL, o.faL == null ? o.uaL : o.faL, 13);
+    return [nose, shL, sh, elL, el, wrL, wr, hipL, hip, knL, kn, anL, an].map(rp);
+  }
+  /** 앞모습(좌우 대칭). 화면 왼쪽의 팔꿈치·손목·무릎·발목만 적는다 */
+  const front = (el, wr, kn, an) => { const m = (q) => [100 - q[0], q[1]], sh = [40, 35], hip = [44, 60]; return [[50, 21], sh, m(sh), el, m(el), wr, m(wr), hip, m(hip), kn, m(kn), an, m(an)]; };
+  const H = [50, 52];        // 서 있는 사람의 엉덩이 자리
+  Object.assign(DEMO, {
+    deadlift: [fig({ sh: 0, th: 0, t: 3 }), fig({ sh: -6, th: 28, t: 58 })],
+    chair: [fig({ hip: [38, 70], th: 85, sh: -3, t: 6, ua: 8, fa: 150 }), fig({ an: [57.8, 92.8], sh: 0, th: 0, t: 3, ua: 8, fa: 150 })],
+    bridge: [side([87, 82], [74, 86], [61, 88], [49, 89], [47, 85], [30, 67], [25, 89]), side([87, 82], [74, 86], [61, 88], [49, 89], [48, 71], [30, 63], [25, 89])],
+    wallsit: [fig({ hip: [40, 68], t: 0, th: 90, sh: 0 })],
+    press: [front([27, 38], [27, 26], [44, 77], [44, 94]), front([37, 23.3], [35, 11.5], [44, 77], [44, 94])],
+    curl: [fig({ sh: 0, th: 0, t: 2, ua: 0, fa: 5 }), fig({ sh: 0, th: 0, t: 2, ua: 5, fa: 145 })],
+    raise: [front([37, 46.7], [35, 57.5], [44, 77], [44, 94]), front([28.5, 36.5], [17.6, 38], [44, 77], [44, 94])],
+    situp: [side([5, 82], [18, 84], [31, 81], [43, 78], [45, 84], [62, 66], [73, 86]), side([50, 43], [47, 57], [55, 64], [64, 62], [45, 84], [62, 66], [73, 86])],
+    legraise: [side([7, 82], [20, 84], [33, 86], [45, 87], [47, 84], [68, 82.5], [89, 81]), side([7, 82], [20, 84], [33, 86], [45, 87], [47, 84], [48, 63], [49, 42])],
+    burpee: [side([67, 9], [65, 24], [66, 38], [67, 51], [64, 52], [64, 73], [64, 94]), side([76, 47], [66, 58], [70, 74], [72, 90], [52, 74], [68, 77], [58, 93]), side([82, 51], [72, 56], [72, 73], [72, 90], [44, 68], [27, 76], [9, 84])],
+    jack: [front([36.5, 46.5], [34, 57.5], [45, 77], [46, 94]), front([28, 34.5], [17, 33.5], [41.5, 77], [40, 94]), front([35, 24], [42, 14], [38, 76.5], [33, 93.5])],
+    gait: [fig({ hip: H, t: 4, th: 30, sh: -25, thL: -8, shL: -8, ua: -20, fa: -8, uaL: 22, faL: 40 }), fig({ hip: H, t: 4, th: 12, sh: 5, thL: -12, shL: -12, ua: 0, fa: 8, uaL: 0, faL: 8 }), fig({ hip: H, t: 4, th: -8, sh: -8, thL: 30, shL: -25, ua: 22, fa: 40, uaL: -20, faL: -8 })],
+    knees: [fig({ hip: H, t: 3, th: 85, sh: 5, thL: 0, shL: 0, ua: -25, fa: 20, uaL: 30, faL: 100 }), fig({ hip: H, t: 3, th: 3, sh: 0, thL: -3, shL: 0, ua: 0, fa: 15, uaL: 0, faL: 15 }), fig({ hip: H, t: 3, th: 0, sh: 0, thL: 85, shL: 5, ua: 30, fa: 100, uaL: -25, faL: 20 })],
+    balance: [fig({ hip: H, t: 2, th: 0, sh: 0, thL: 60, shL: -20, ua: -12, fa: 35, uaL: -12, faL: 35 })],
+    scale: [fig({ hip: [46, 52], t: 80, hd: 84, th: 0, sh: 0, thL: -80, shL: -80, ua: 25, fa: 25 })],
+    vsit: [side([27, 47], [32, 61], [45, 66], [57, 62], [48, 84], [64, 70.5], [80, 57])],
+    bend: [fig({ an: [48, 94], sh: 4, th: -4, t: 115, hd: 100 })],
+  });
+  const LEG = ['sh', 'hip', 'kn', 'an'], ARM = ['sh', 'el', 'wr', 'hip'];
+  // 첫 화면 그림에서 노란 각도로 보여 줄 관절 (시범 그림의 점 번호: 2 어깨, 4 팔꿈치, 6 손목, 8 엉덩이, 10 무릎, 12 발목)
+  const ARC = { knee: [8, 10, 12], hip: [2, 8, 10], elbow: [2, 4, 6], shoulder: [8, 2, 4], line: [2, 8, 12] };
   const MOTIONS = {
     squat: {
       id: 'squat', name: '스쿼트', kind: 'rep', target: 10, unit: '회',
@@ -1332,6 +1396,178 @@ const MC = (() => {
     ],
   });
 
+  // ── 준비된 동작 더하기 ─────────────────────────────────────
+  // 기준값은 일반적인 운동 지도 원칙으로 정한 것이며, 시범 그림(DEMO)을 넣었을 때 통과하는지만 자동 시험으로 확인했다. 실제 영상으로 확인한 것은 스쿼트뿐이다.
+  const SIDE_STAND = '폰을 허리 높이에 세우고 3m쯤 떨어져, 옆모습이 보이게 서세요.', FRONT_STAND = '폰을 허리 높이에 세우고 3m쯤 떨어져, 카메라를 마주 보고 서세요.', LIE = '폰을 바닥 가까이에 세우고 3m쯤 떨어져, 옆모습이 보이게 누우세요.';
+  Object.assign(MOTIONS, {
+    deadlift: {
+      id: 'deadlift', name: '데드리프트', kind: 'rep', target: 10, unit: '회',
+      pri: { j: 'hip', rest: 172, peak: 105 }, tempo: 1.5,
+      checks: [{ key: 'squatty', j: 'knee', at: 'any', min: 110, cue: '무릎은 덜 굽히고 엉덩이를 뒤로 빼세요' }],
+      cueDepth: '엉덩이를 뒤로 빼며 더 숙이세요', cueLock: '끝까지 일어서세요',
+      labels: { depth: '덜 숙임', squatty: '무릎을 많이 굽힘', fast: '너무 빠름', lock: '덜 일어섬' },
+      rule: '고관절 105° 이하로 접기, 무릎은 110° 이상 유지(앉지 않기), 1회 1.5초 이상',
+      setup: SIDE_STAND, points: ['무릎은 살짝만 굽히기', '엉덩이를 뒤로 빼며 숙이기', '등은 곧게, 일어설 때 엉덩이 조이기'],
+      need: LEG, demo: DEMO.deadlift,
+    },
+    bridge: {
+      id: 'bridge', name: '엉덩이 들기 (브리지)', kind: 'rep', target: 12, unit: '회', noHands: 1,
+      pri: { j: 'hip', rest: 135, peak: 168 }, tempo: 1.0,
+      pre: [{ j: 'lean', min: 50 }],
+      checks: [{ key: 'feet', j: 'knee', at: 'peak', max: 125, cue: '발을 엉덩이 쪽으로 당기세요' }],
+      cueDepth: '엉덩이를 더 높이 드세요', cueLock: '엉덩이를 바닥까지 내리세요',
+      labels: { depth: '덜 올림', feet: '발이 멂', fast: '너무 빠름', lock: '덜 내림' },
+      rule: '어깨–엉덩이–무릎이 일직선(168° 이상)이 될 때까지, 올렸을 때 무릎 125° 이하, 1회 1초 이상',
+      setup: LIE, points: ['무릎을 세우고 눕기', '뒤꿈치로 밀며 엉덩이 들기', '어깨, 엉덩이, 무릎이 일직선'],
+      need: LEG, demo: DEMO.bridge,
+    },
+    chair: {
+      id: 'chair', name: '의자에서 일어서기', kind: 'rep', target: 10, unit: '회', tile: 0,
+      pri: { j: 'knee', rest: 95, peak: 160 },
+      checks: [{ key: 'lean', j: 'lean', at: 'any', max: 60, cue: '상체를 덜 숙이고 일어서세요' }],
+      cueDepth: '끝까지 일어서세요', cueLock: '의자에 완전히 앉으세요',
+      labels: { depth: '덜 일어섬', lean: '상체 숙임', lock: '덜 앉음' },
+      rule: '앉은 자세에서 무릎 160° 이상으로 일어섰다가 다시 앉으면 1회, 상체 기울기 60° 이하',
+      setup: '등받이 있는 의자를 옆모습이 보이게 놓고, 폰을 허리 높이에 세워 3m쯤 떨어져 앉으세요.', points: ['발은 엉덩이너비', '팔은 가슴 앞에 모으기', '끝까지 일어섰다가 완전히 앉기'],
+      need: LEG, demo: DEMO.chair,
+    },
+    wallsit: {
+      id: 'wallsit', name: '벽 스쿼트 버티기', kind: 'hold', target: 30, unit: '초',
+      checks: [{ key: 'knee', j: 'knee', min: 75, max: 110, cueHi: '더 낮게 앉으세요', cueLo: '조금 올라오세요' }, { key: 'lean', j: 'lean', max: 20, cue: '등을 벽에 붙이세요' }],
+      labels: { knee: '무릎 각도', lean: '등이 벽에서 떨어짐' },
+      rule: '무릎 75~110°, 상체 기울기 20° 이하를 유지한 시간',
+      setup: '벽에 등을 대고, 폰을 허리 높이에 세워 3m쯤 떨어져 옆모습이 보이게 하세요.', points: ['허벅지가 바닥과 나란하게', '무릎은 발목 바로 위', '등과 엉덩이는 벽에'],
+      need: LEG, demo: DEMO.wallsit,
+    },
+    press: {
+      id: 'press', name: '숄더 프레스', kind: 'rep', target: 10, unit: '회',
+      pri: { j: 'elbow', rest: 85, peak: 160 }, tempo: 1.0,
+      checks: [{ key: 'reach', j: 'shoulder', at: 'peak', min: 145, cue: '팔을 머리 위로 곧게 미세요' }, { key: 'lean', j: 'lean', at: 'any', max: 20, cue: '허리를 젖히지 마세요' }],
+      cueDepth: '팔을 끝까지 펴세요', cueLock: '손을 어깨 높이까지 내리세요',
+      labels: { depth: '팔 덜 폄', reach: '팔이 앞으로 나감', lean: '허리 젖힘', fast: '너무 빠름', lock: '덜 내림' },
+      rule: '팔꿈치 160° 이상으로 머리 위까지 밀기(팔 올림 145° 이상), 상체 기울기 20° 이하, 1회 1초 이상',
+      setup: FRONT_STAND, points: ['손은 어깨 옆에서 시작', '머리 위로 곧게 밀기', '허리를 젖히지 않기'],
+      need: ARM, demo: DEMO.press,
+    },
+    curl: {
+      id: 'curl', name: '팔 굽혀 들기 (컬)', kind: 'rep', target: 12, unit: '회',
+      pri: { j: 'elbow', rest: 165, peak: 55 }, tempo: 1.2,
+      checks: [{ key: 'swing', j: 'shoulder', at: 'any', max: 40, cue: '팔꿈치를 옆구리에 붙이세요' }, { key: 'lean', j: 'lean', at: 'any', max: 15, cue: '몸을 흔들지 마세요' }],
+      cueDepth: '팔을 더 굽히세요', cueLock: '팔을 끝까지 펴세요',
+      labels: { depth: '덜 굽힘', swing: '팔꿈치가 앞으로 나감', lean: '몸 흔듦', fast: '너무 빠름', lock: '팔 덜 폄' },
+      rule: '팔꿈치 55° 이하로 굽히기, 위팔은 몸통 옆(40° 이하), 상체 기울기 15° 이하, 1회 1.2초 이상',
+      setup: SIDE_STAND, points: ['팔꿈치는 옆구리에 고정', '아래팔만 움직이기', '내릴 때 천천히'],
+      need: ARM, demo: DEMO.curl, arcAt: 0,
+    },
+    raise: {
+      id: 'raise', name: '옆으로 들기 (래터럴 레이즈)', kind: 'rep', target: 12, unit: '회',
+      pri: { j: 'shoulder', rest: 15, peak: 85 }, tempo: 1.2,
+      checks: [{ key: 'elbow', j: 'elbow', at: 'any', min: 140, cue: '팔을 펴세요' }, { key: 'high', j: 'shoulder', at: 'peak', max: 120, cue: '어깨 높이까지만 드세요' }],
+      cueDepth: '팔을 어깨 높이까지 드세요', cueLock: '팔을 끝까지 내리세요',
+      labels: { depth: '덜 올림', elbow: '팔꿈치 굽음', high: '너무 높이 듦', fast: '너무 빠름', lock: '덜 내림' },
+      rule: '팔을 어깨 높이(85° 이상, 120° 이하)까지 옆으로 들기, 팔꿈치 140° 이상, 1회 1.2초 이상',
+      setup: FRONT_STAND, points: ['팔꿈치는 살짝만 굽히기', '어깨 높이까지만', '어깨를 으쓱하지 않기'],
+      need: ARM, demo: DEMO.raise,
+    },
+    situp: {
+      id: 'situp', name: '윗몸일으키기', kind: 'rep', target: 15, unit: '회', noHands: 1,
+      pri: { j: 'hip', rest: 130, peak: 65 }, tempo: 1.0,
+      pre: [{ j: 'knee', max: 135 }],
+      cueDepth: '가슴을 무릎 쪽으로 더 올리세요', cueLock: '등이 바닥에 닿을 때까지 내려가세요',
+      labels: { depth: '덜 올라옴', fast: '너무 빠름', lock: '덜 내려감' },
+      rule: '무릎을 세우고 누워, 상체와 허벅지 사이가 65° 이하가 될 때까지 올라오기, 1회 1초 이상',
+      setup: LIE, points: ['무릎을 세우고 눕기', '턱을 당기고 등을 말며 올라오기', '어깨가 바닥에 닿을 때까지 내려가기'],
+      need: ['sh', 'hip', 'kn'], demo: DEMO.situp,
+    },
+    legraise: {
+      id: 'legraise', name: '누워 다리 들기', kind: 'rep', target: 10, unit: '회', noHands: 1,
+      pri: { j: 'hip', rest: 172, peak: 105 }, tempo: 1.5,
+      pre: [{ j: 'lean', min: 60 }],
+      checks: [{ key: 'knee', j: 'knee', at: 'any', min: 140, cue: '무릎을 펴세요' }],
+      cueDepth: '다리를 더 높이 드세요', cueLock: '다리를 바닥 가까이 내리세요',
+      labels: { depth: '덜 올림', knee: '무릎 굽음', fast: '너무 빠름', lock: '덜 내림' },
+      rule: '누운 자세에서 다리를 수직 가까이(고관절 105° 이하) 들기, 무릎 140° 이상, 1회 1.5초 이상',
+      setup: LIE, points: ['허리를 바닥에 붙이기', '무릎을 편 채 올리기', '내릴 때 천천히'],
+      need: LEG, demo: DEMO.legraise,
+    },
+    burpee: {
+      id: 'burpee', name: '버피', kind: 'rep', target: 10, unit: '회',
+      pri: { j: 'lean', rest: 8, peak: 62 },
+      checks: [{ key: 'line', j: 'line', at: 'peak', min: 150, cue: '엎드렸을 때 몸을 일직선으로 펴세요' }],
+      cueDepth: '바닥에 완전히 엎드리세요', cueLock: '끝까지 일어서세요',
+      labels: { depth: '덜 엎드림', line: '엎드린 자세 무너짐', lock: '덜 일어섬' },
+      rule: '선 자세 → 엎드린 자세(상체 기울기 62° 이상, 어깨–엉덩이–발목 150° 이상) → 선 자세가 1회',
+      setup: '폰을 바닥 가까이에 세우고 4m쯤 떨어져, 선 자세와 엎드린 자세가 모두 화면에 들어오게 옆으로 서세요.', points: ['손을 어깨 아래에 짚기', '발을 뒤로 보내 일직선 만들기', '돌아와서 끝까지 일어서기'],
+      need: LEG, demo: DEMO.burpee, arc: ARC.hip,
+    },
+    jack: {
+      id: 'jack', name: '팔 벌려 뛰기', kind: 'rep', target: 20, unit: '회',
+      pri: { j: 'shoulder', rest: 20, peak: 150 },
+      checks: [{ key: 'feet', j: 'stance', at: 'peak', min: 1.3, cue: '발을 어깨너비보다 넓게 벌리세요' }],
+      cueDepth: '팔을 머리 위까지 올리세요', cueLock: '팔을 끝까지 내리세요',
+      labels: { depth: '팔 덜 올림', feet: '발을 덜 벌림', lock: '팔 덜 내림' },
+      rule: '팔을 머리 위(150° 이상)까지 올리고, 그때 발 간격은 어깨너비의 1.3배 이상',
+      setup: FRONT_STAND, points: ['팔은 옆으로 크게 돌려 머리 위까지', '발은 어깨너비보다 넓게', '무릎은 살짝 굽혀 착지'],
+      need: ['sh', 'el', 'hip', 'kn', 'an'], demo: DEMO.jack,
+    },
+    gait: {
+      id: 'gait', name: '걸음걸이 (제자리 걷기)', kind: 'rep', target: 20, unit: '회', cnt: '걸음',
+      pri: { j: 'kneeMin', rest: 168, peak: 130, side: 'kneeMinSide' },
+      checks: [{ key: 'lean', j: 'lean', at: 'any', from: 0, max: 15, cue: '상체를 세우고 걸으세요' }],
+      cueDepth: '무릎을 굽혀 발을 들어 올리세요', cueLock: '디딘 다리를 펴세요',
+      labels: { depth: '발 끌림', lean: '상체 숙임', lock: '디딘 다리 굽음' },
+      rule: '발을 뗄 때 무릎 130° 이하로 굽히기(한 걸음이 1회), 상체 기울기 15° 이하. 좌우 차이와 분당 걸음 수를 함께 봅니다',
+      setup: '폰을 허리 높이에 세우고 3m쯤 떨어져, 옆모습이 보이게 제자리에서 걷거나 트레드밀 위에서 걸으세요.', points: ['시선은 정면', '팔은 자연스럽게 흔들기', '좌우 걸음을 같은 크기로'],
+      need: LEG, demo: DEMO.gait, arc: ARC.knee,
+    },
+    knees: {
+      id: 'knees', name: '무릎 높이 들기', kind: 'rep', target: 20, unit: '회',
+      pri: { j: 'hipMin', rest: 172, peak: 105, side: 'hipMinSide' },
+      checks: [{ key: 'lean', j: 'lean', at: 'any', from: 0, max: 20, cue: '상체를 세우세요' }],
+      cueDepth: '무릎을 허리 높이까지 올리세요', cueLock: '디딘 다리로 곧게 서세요',
+      labels: { depth: '무릎 덜 올림', lean: '상체 숙임', lock: '덜 내림' },
+      rule: '한쪽 허벅지를 허리 높이(고관절 105° 이하)까지 올리면 1회, 상체 기울기 20° 이하',
+      setup: SIDE_STAND, points: ['좌우 번갈아 올리기', '허벅지가 바닥과 나란해질 때까지', '상체는 곧게'],
+      need: LEG, demo: DEMO.knees, arc: ARC.hip,
+    },
+    balance: {
+      id: 'balance', name: '한 발 서기 (신체균형)', kind: 'hold', target: 20, unit: '초', sway: 1,
+      checks: [{ key: 'lean', j: 'lean', max: 12, cue: '상체를 곧게 세우세요' }, { key: 'foot', j: 'footLift', min: 0.15, cue: '한쪽 발을 바닥에서 드세요' }, { key: 'knee', j: 'kneeMax', min: 155, cue: '디딘 다리를 펴세요' }],
+      labels: { lean: '상체 기울어짐', foot: '든 발이 내려옴', knee: '디딘 다리 굽음' },
+      rule: '한쪽 발을 든 채(두 발 높이 차가 몸통 길이의 15% 이상) 상체 기울기 12° 이하, 디딘 다리 155° 이상을 유지한 시간',
+      setup: '폰을 허리 높이에 세우고 3m쯤 떨어져 서세요. 넘어질 수 있으니 벽이나 의자 옆에서 합니다.', points: ['시선은 정면의 한 점', '든 발은 디딘 다리에 붙이지 않기', '상체는 곧게'],
+      need: LEG, demo: DEMO.balance,
+    },
+    scale: {
+      id: 'scale', name: '체조 수평 균형', kind: 'hold', target: 5, unit: '초',
+      checks: [{ key: 'lean', j: 'lean', min: 55, cue: '상체를 앞으로 더 숙이세요' }, { key: 'leg', j: 'hipMax', min: 150, cue: '뒷다리를 몸통과 일직선으로 올리세요' }, { key: 'foot', j: 'footLift', min: 0.5, cue: '뒷다리를 더 높이 드세요' }, { key: 'knee', j: 'kneeMin', min: 150, cue: '두 무릎을 펴세요' }],
+      labels: { lean: '상체 덜 숙임', leg: '뒷다리 처짐', foot: '뒷다리 낮음', knee: '무릎 굽음' },
+      rule: '한 발로 서서 상체를 55° 이상 숙이고 뒷다리를 몸통과 일직선(150° 이상)으로 든 자세를 유지한 시간',
+      setup: SIDE_STAND, points: ['상체와 뒷다리가 시소처럼 함께', '두 무릎은 곧게', '시선은 바닥 앞쪽'],
+      need: LEG, demo: DEMO.scale,
+    },
+    vsit: {
+      id: 'vsit', name: '체조 V자 앉기', kind: 'hold', target: 5, unit: '초', noHands: 1,
+      checks: [{ key: 'fold', j: 'hip', max: 110, cue: '다리와 상체를 더 가까이 모으세요' }, { key: 'knee', j: 'knee', min: 150, cue: '무릎을 펴세요' }, { key: 'lean', j: 'lean', min: 20, max: 70, cueLo: '상체를 뒤로 기울여 다리를 드세요', cueHi: '상체를 더 세우세요' }],
+      labels: { fold: 'V자가 벌어짐', knee: '무릎 굽음', lean: '상체 각도' },
+      rule: '엉덩이로 앉아 상체와 다리 사이 110° 이하, 무릎 150° 이상, 상체 기울기 20~70°를 유지한 시간',
+      setup: '폰을 바닥 가까이에 세우고 3m쯤 떨어져, 옆모습이 보이게 앉으세요.', points: ['엉덩이로 균형 잡기', '다리와 상체로 V자 만들기', '무릎과 발끝은 곧게'],
+      need: LEG, demo: DEMO.vsit,
+    },
+    bend: {
+      id: 'bend', name: '윗몸 앞으로 굽히기 (유연성)', kind: 'hold', target: 10, unit: '초',
+      checks: [{ key: 'fold', j: 'hip', max: 85, cue: '상체를 더 숙이세요' }, { key: 'knee', j: 'knee', min: 160, cue: '무릎을 펴세요' }],
+      labels: { fold: '덜 숙임', knee: '무릎 굽음' },
+      rule: '무릎을 편 채(160° 이상) 상체와 다리 사이를 85° 이하로 접은 자세를 유지한 시간',
+      setup: SIDE_STAND, points: ['엉덩이 관절부터 접기', '무릎은 곧게', '반동을 주지 않기'],
+      need: LEG, demo: DEMO.bend,
+    },
+  });
+  // 가슴압박과 심폐소생술 절차는 하나로 보여 준다: 연습·시험은 6단계 절차, 게임은 가슴압박만 겨룬다. (compress 는 예전 링크가 열리도록 남겨 둔다)
+  Object.assign(MOTIONS.cpr, { name: '심폐소생술', rule: '연습과 시험: 반응 확인부터 AED까지 6단계를 안내하고, 가슴압박(분당 100~120회, 팔꿈치 폄)은 AI가 잽니다. 게임: 가슴압박만 겨룹니다' });
+  for (const id in MOTIONS) { const d = MOTIONS[id]; if (!d.arc && d.pri && ARC[BASE(d.pri.j)]) d.arc = ARC[BASE(d.pri.j)]; }
+  MOTIONS.plank.arc = ARC.line; MOTIONS.compress.arc = MOTIONS.cpr.arc = ARC.elbow; MOTIONS.wallsit.arc = ARC.knee; MOTIONS.vsit.arc = MOTIONS.bend.arc = ARC.hip;
+
   const COUNT_KO = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열하나', '열둘', '열셋', '열넷', '열다섯', '열여섯', '열일곱', '열여덟', '열아홉', '스물'];
   const countWord = (n) => COUNT_KO[n] || String(n);
 
@@ -1360,7 +1596,7 @@ const MC = (() => {
 /* QR 코드 생성: qrcode-generator 2.0.4 (c) 2009 Kazuhiko Arase, MIT License — https://github.com/kazuhikoarase/qrcode-generator */
 var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
 /* ───────────────────────── 앱 공통 ───────────────────────── */
-const VERSION = '2026.12.07';
+const VERSION = '2026.12.08';
 // 설정은 같은 폴더의 config.js 에서 바꾼다 (없어도 동작한다)
 const CONFIG = Object.assign({
   SERVER_URL: '',          // 구글 Apps Script 웹 앱 주소 (기록 서버). 비어 있으면 결과가 폰에만 남는다
@@ -1444,7 +1680,7 @@ async function cidOf(key) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
   return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
 }
-const targetText = (def, n) => (def.kind === 'hold' ? `${n}초 유지` : `${n}회`);
+const targetText = (def, n) => (def.kind === 'hold' ? `${n}초 유지` : `${n}${def.cnt || '회'}`);
 
 // ── 기록 서버 (구글 시트) ───────────────────────────────────
 const Api = {
@@ -1598,7 +1834,8 @@ const Fig = {
     c.lineCap = 'round'; c.lineJoin = 'round';
     const seg = (a, b, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(...P(a)); c.lineTo(...P(b)); c.stroke(); };
     if (o.floor !== false) { c.strokeStyle = dim; c.lineWidth = 1.2 * k; c.beginPath(); const fy = (Math.max(pose[11][1], pose[12][1], pose[5][1], pose[6][1]) + 3.5) * k; c.moveTo(4 * k, fy); c.lineTo(96 * k, fy); c.stroke(); }
-    this.FAR.forEach(([a, b]) => seg(a, b, dim, lw));
+    const wide = Math.abs(pose[1][0] - pose[2][0]) > 9;        // 앞모습이면 양쪽 팔다리를 같은 색으로
+    this.FAR.forEach(([a, b]) => seg(a, b, wide ? fg : dim, lw));
     const sm = [(pose[1][0] + pose[2][0]) / 2 * k, (pose[1][1] + pose[2][1]) / 2 * k], hm = [(pose[7][0] + pose[8][0]) / 2 * k, (pose[7][1] + pose[8][1]) / 2 * k];
     c.strokeStyle = fg; c.lineWidth = lw * 1.25; c.beginPath(); c.moveTo(...sm); c.lineTo(...hm); c.stroke();
     seg(1, 2, fg, lw); seg(7, 8, fg, lw);
@@ -1612,8 +1849,12 @@ const Fig = {
       c.fillStyle = o.accent || '#FFC82E'; c.beginPath(); c.arc(v[0], v[1], 2.6 * k, 0, 7); c.fill();
       if (o.label) {
         const deg = Math.round(Math.abs(d) * 180 / Math.PI), m = a1 + d / 2;
+        const rr = clamp(9 / Math.max(0.2, Math.sin(Math.abs(d) / 2)), 25, 34);       // 좁은 각도일수록 숫자를 바깥으로 빼서 팔다리와 겹치지 않게
+        const at = o.labelAt == null ? null : o.labelAt * Math.PI / 180;          // 각도 안쪽이 머리와 겹치는 동작은 숫자를 정해 둔 방향으로 뺀다
+        const tx = v[0] + Math.cos(at == null ? m : at) * (at == null ? rr : 27) * k, ty = v[1] + Math.sin(at == null ? m : at) * (at == null ? rr - 3 : 24) * k;
         c.font = `700 ${15 * k}px ${NUM_FONT()}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText(deg + '°', v[0] + Math.cos(m) * 25 * k, v[1] + Math.sin(m) * 22 * k);
+        c.lineJoin = 'round'; c.lineWidth = 4.5 * k; c.strokeStyle = o.halo || '#31343D'; c.strokeText(deg + '°', tx, ty);      // 흰 팔다리 위에서도 읽히게 어두운 테두리
+        c.fillText(deg + '°', tx, ty);
       }
     }
   },
@@ -1626,7 +1867,8 @@ const Fig = {
     const L = (a, b, col, sw) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
     const sm = [(pose[1][0] + pose[2][0]) / 2, (pose[1][1] + pose[2][1]) / 2], hm = [(pose[7][0] + pose[8][0]) / 2, (pose[7][1] + pose[8][1]) / 2];
     const hr = Math.max(5.5, Math.hypot(sm[0] - hm[0], sm[1] - hm[1]) * 0.27);
-    return this.FAR.map(([a, b]) => L(pose[a], pose[b], dim, w)).join('') + L(sm, hm, fg, w * 1.25) + L(pose[1], pose[2], fg, w) + L(pose[7], pose[8], fg, w)
+    const wide = Math.abs(pose[1][0] - pose[2][0]) > 9;
+    return this.FAR.map(([a, b]) => L(pose[a], pose[b], wide ? fg : dim, w)).join('') + L(sm, hm, fg, w * 1.25) + L(pose[1], pose[2], fg, w) + L(pose[7], pose[8], fg, w)
       + this.NEAR.map(([a, b]) => L(pose[a], pose[b], fg, w)).join('') + `<circle cx="${pose[0][0]}" cy="${pose[0][1]}" r="${hr}" fill="${fg}"/>`;
   },
   /** 장면들 사이를 오가는 움직임(처음 → 끝 → 처음). 멈춤 함수를 돌려준다 */
@@ -1842,13 +2084,15 @@ const Proj = {
 };
 function openProject(id) { history.pushState({ v: 'project', pid: id }, '', baseUrl() + '?v=project&p=' + encodeURIComponent(id)); viewProject(); }
 const NEW_EXAMPLES = ['스쿼트', '팔굽혀펴기', '윗몸일으키기', '런지', '플랭크', '심폐소생술', '양궁 자세', '농구 슛'];
-const HERO_MOTIONS = ['squat', 'pushup', 'lunge', 'plank', 'compress'];
+const HERO_MOTIONS = ['squat', 'pushup', 'lunge', 'deadlift', 'jack', 'situp', 'burpee', 'curl'];
 /** 첫 화면의 그림: 한 동작만 되는 것처럼 보이지 않게 여러 동작을 차례로 보여 준다 */
-function heroCycle(cv, tag) {
+const ARC_KO = { 10: '무릎', 8: '엉덩이 관절', 4: '팔꿈치', 2: '어깨' };      // 노란 각도의 꼭짓점(시범 그림의 점 번호) → 관절 이름
+function heroCycle(cv, tag, what) {
   let i = 0, stop = () => {}, timer = 0;
   const one = () => {
     stop(); const m = MC.MOTIONS[HERO_MOTIONS[i]]; if (tag) tag.textContent = m.name;
-    stop = Fig.play(cv, m.demo, i === 0 ? { size: 340, arc: [8, 10, 12], label: true, period: 3200 } : { size: 340, period: 3200 });
+    if (what) what.textContent = m.arc ? `노란색은 AI가 재는 ${ARC_KO[m.arc[1]] || '관절'} 각도입니다` : '';
+    stop = Fig.play(cv, m.demo, m.arc ? { size: 340, arc: m.arc, label: true, labelAt: m.arcAt, period: 3200 } : { size: 340, period: 3200 });      // 그 동작에서 재는 관절을 노란 각도로 보여 준다
   };
   one();
   if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) timer = setInterval(() => { if (!cv.isConnected) { clearInterval(timer); return; } i = (i + 1) % HERO_MOTIONS.length; one(); }, 3200);
@@ -1885,15 +2129,11 @@ function viewHome() {
   };
   show(`
   <section class="hero on-dark"><span class="hero-dept" aria-hidden="true">스포츠레저학과</span><div class="hero-in">
-    <div class="hero-figbox"><canvas id="heroFig" width="300" height="300" aria-hidden="true"></canvas><p class="hero-tag">지금 보이는 동작: <b id="heroTag">스쿼트</b></p></div>
+    <div class="hero-figbox"><canvas id="heroFig" width="300" height="300" aria-hidden="true"></canvas><p class="hero-tag">지금 보이는 동작: <b id="heroTag">스쿼트</b></p><p class="hero-what" id="heroWhat"></p></div>
     <div>
       <h1>교수님의 모범 영상이<br>채점 기준이 됩니다</h1>
-      <p>스쿼트든 팔굽혀펴기든 양궁 자세든, 가르칠 동작마다 프로젝트를 만들고 모범 영상을 올리세요. 학생이 링크를 열고 따라 하면, 모범과 맞는 동작만 횟수로 인정하고 다른 곳은 그 자리에서 말로 알려 줍니다.</p>
-      <div class="btns">
-        <button class="btn main big" id="hUp" type="button">프로젝트 만들기</button>
-        <button class="btn" id="hJudge" type="button">심사위원용 안내</button>
-      </div>
-      <ol class="hero-steps" aria-label="프로젝트를 만드는 순서"><li>동작 이름</li><li>모범 영상</li><li>링크 보내기</li></ol>
+      <p>스쿼트든 팔굽혀펴기든 양궁 자세든, 가르칠 동작마다 프로젝트를 만들고 모범 영상을 올리세요. 영상이 없으면 준비된 동작 ${BUILTIN.length}가지에서 골라도 됩니다. 학생이 링크를 열고 따라 하면, 모범과 맞는 동작만 횟수로 인정하고 다른 곳은 그 자리에서 말로 알려 줍니다.</p>
+      <ol class="hero-steps" aria-label="프로젝트를 만드는 순서"><li>동작 이름</li><li>모범 정하기</li><li>링크 보내기</li></ol>
       <p class="hint"><a href="./?v=judge" class="hero-proof" data-go="judge" data-at="field">${FIELD.date} 수업에서 썼습니다. 영상 보기</a></p>
     </div>
   </div></section>
@@ -1902,13 +2142,13 @@ function viewHome() {
     <section class="sec" id="projSec"><h2>내 프로젝트</h2>
       ${projects.length ? `<div class="projs">${projects.map(pcard).join('')}<button class="proj new" type="button" id="pNew"><i aria-hidden="true">+</i>새 프로젝트</button></div>
       <p class="note" style="margin-top:10px">동작 하나가 프로젝트 하나입니다. 누르면 그 동작으로 만든 링크와 현황판이 나오고, 방식을 바꿔 새 링크를 만들 수 있습니다. 이 기기에서 만든 것만 보입니다.</p>`
-      : `<div class="empty-proj"><p><b>아직 만든 프로젝트가 없습니다.</b> 가르칠 동작 하나가 프로젝트 하나입니다. 모범 영상을 한 번 올려 두면 그 동작으로 연습, 시험, 게임 링크를 몇 개든 만듭니다.</p>
+      : `<div class="empty-proj"><p><b>아직 만든 프로젝트가 없습니다.</b> 가르칠 동작 하나가 프로젝트 하나입니다. 모범 영상을 올리거나 준비된 동작 ${BUILTIN.length}가지에서 고르면, 그 동작으로 연습, 시험, 게임 링크를 몇 개든 만듭니다.</p>
         <div class="chips">${NEW_EXAMPLES.map((n) => `<button class="chip" type="button" data-ex="${n}">${n}</button>`).join('')}</div>
         <div class="btns" style="margin-top:14px"><button class="btn main" type="button" id="pNew">프로젝트 만들기</button></div></div>`}
     </section>
     <section class="sec"><h2>방식은 세 가지</h2>
       <div class="mcards">${MODE_CARDS.map((c) => `<button class="mcard" type="button" data-start="${c.m}"><span class="ico">${MODE_ICON[c.m]()}</span><b>${c.name}</b><span>${c.desc}</span></button>`).join('')}</div>
-      <p class="note" style="margin-top:10px">한 프로젝트에서 방식만 바꿔 여러 링크를 만듭니다. 올릴 영상이 아직 없으면 <button class="link" id="hPreset" type="button">준비된 동작(스쿼트 등)으로 해 보기</button></p>
+      <p class="note" style="margin-top:10px">한 프로젝트에서 방식만 바꿔 여러 링크를 만듭니다. 올릴 영상이 아직 없으면 <button class="link" id="hPreset" type="button">준비된 동작 ${BUILTIN.length}가지에서 고르기</button></p>
     </section>
     ${whyStrip()}
     <section class="sec narrow"><h2>학생: 내 결과 다시 보기</h2>
@@ -1925,12 +2165,10 @@ function viewHome() {
       m.textContent = ok ? '기록 서버 연결됨. 학생 결과가 교수 현황판에 모입니다.' : '기록 서버 주소는 들어 있지만 응답이 없습니다. config.js 의 주소가 /exec 로 끝나는지, 배포할 때 액세스 권한을 "모든 사용자"로 했는지 확인해 주세요.';
     });
   }
-  App.stops.push(heroCycle($('#heroFig'), $('#heroTag')));
-  $$('[data-pfig]').forEach((cv) => { const p = Proj.get(cv.dataset.pfig), d = p && Proj.def(p); if (d && d.demo && d.demo.length) Fig.draw(cv, d.demo[d.demo.length - 1], Object.assign({ size: 96 }, INK_FIG)); });
+  App.stops.push(heroCycle($('#heroFig'), $('#heroTag'), $('#heroWhat')));
+  $$('[data-pfig]').forEach((cv) => { const p = Proj.get(cv.dataset.pfig), d = p && Proj.def(p); if (d && d.demo && d.demo.length) Fig.draw(cv, d.demo[d.tile == null ? d.demo.length - 1 : d.tile], Object.assign({ size: 96 }, INK_FIG)); });
   const fresh = (name, mode) => { Make.pid = null; Make.pname = name || ''; if (mode) Make.mode = mode; nav('new'); };
-  $('#hUp').onclick = () => fresh('');
   $('#pNew').onclick = () => fresh('');
-  $('#hJudge').onclick = () => nav('judge');
   $('#hPreset').onclick = () => { Make.pid = null; Make.pname = ''; nav('preset'); };
   $$('[data-start]').forEach((b) => { b.onclick = () => fresh('', b.dataset.start); });
   $$('[data-ex]').forEach((b) => { b.onclick = () => fresh(b.dataset.ex); });
@@ -1958,24 +2196,25 @@ function viewNew() {
       <div class="chips">${NEW_EXAMPLES.map((n) => `<button class="chip" type="button" data-ex="${n}">${n}</button>`).join('')}</div>
       <p class="note" style="margin-top:8px">예시일 뿐입니다. 팔, 다리, 몸통의 관절 각도로 나타낼 수 있는 동작이면 무엇이든 됩니다.</p>
     </section>
-    <section class="sec"><div class="step-h"><span class="num">2</span><h2>모범 영상을 올립니다</h2></div>
+    <section class="sec"><div class="step-h"><span class="num">2</span><h2>모범을 정합니다</h2></div>
+      <p class="note">둘 가운데 하나를 고르세요. 직접 찍은 영상을 올리면 그 영상이 채점 기준이 되고, 준비된 동작을 고르면 미리 넣어 둔 기준을 씁니다.</p>
+      <h3 class="pick-h">가. 내 모범 영상 올리기</h3>
       <button class="drop" id="nUp" type="button"><b>모범 영상 고르기</b><span>폰으로 찍어 둔 5~30초 영상. 온몸이 보이게, 같은 동작을 3~5번 반복한 영상이 가장 잘 읽힙니다. 멈춘 자세는 사진도 됩니다.</span></button>
       <p class="note" style="margin-top:8px">영상은 이 기기 안에서만 읽습니다. AI가 읽은 결과(기준 관절, 각도, 반복 수)를 먼저 보여 드립니다.</p>
+      <h3 class="pick-h">나. 준비된 동작에서 고르기 (${BUILTIN.length}가지)</h3>
+      <p class="note">영상이 없어도 됩니다. 누르면 그 동작 이름으로 바로 프로젝트가 만들어지고, 학생에게는 그림으로 된 시범이 보입니다.</p>
+      ${presetTiles()}
     </section>
     <section class="sec"><div class="step-h"><span class="num">3</span><h2>방식을 고르고 링크를 보냅니다</h2></div>
-      <p class="note">모범을 올리면 다음 화면에서 연습, 시험, 게임 가운데 고릅니다. 링크와 QR, 공지문이 만들어집니다.</p>
-    </section>
-    <section class="sec"><h2>영상이 아직 없다면</h2>
-      <p class="note">기준값이 미리 들어 있는 동작으로 바로 시작할 수 있습니다.</p>
-      <div class="tiles" style="margin-top:12px">${BUILTIN.map((id) => `<button class="tile" type="button" data-motion="${id}"><canvas width="152" height="152" data-fig="${id}"></canvas>${esc(MC.MOTIONS[id].name)}<small>${esc(targetText(MC.MOTIONS[id], MC.MOTIONS[id].target))}</small></button>`).join('')}</div>
+      <p class="note">모범을 정하면 다음 화면에서 연습, 시험, 게임 가운데 고릅니다. 링크와 QR, 공지문이 만들어집니다.</p>
     </section>
   </div>`, { nav: true, title: '프로젝트 만들기' });
   const name = () => $('#nName').value.trim();
   $('[data-home]').onclick = (e) => { e.preventDefault(); nav('home'); };
   $$('[data-ex]').forEach((b) => { b.onclick = () => { $('#nName').value = b.dataset.ex; }; });
-  $$('[data-fig]').forEach((cv) => { const d = MC.MOTIONS[cv.dataset.fig].demo; Fig.draw(cv, d[d.length - 1], Object.assign({ size: 76 }, INK_FIG)); });
+  presetDraw();
   $('#nUp').onclick = () => { Make.pname = name(); pickDemo(); };
-  $$('[data-motion]').forEach((b) => { b.onclick = () => startWith(MC.MOTIONS[b.dataset.motion], b.dataset.motion, ''); });
+  $$('[data-motion]').forEach((b) => { b.onclick = () => startWith(MC.MOTIONS[b.dataset.motion], b.dataset.motion, ''); });      // 준비된 동작은 동작마다 프로젝트가 하나라, 이름도 그 동작 이름으로 둔다
 }
 
 /* ───────────────────────── 프로젝트 화면: 모범 하나, 링크 여러 개 ───────────────────────── */
@@ -2090,19 +2329,33 @@ async function learnFlow(file, hint) {
 }
 
 /* ───────────────────────── 준비된 동작 고르기 ───────────────────────── */
-const BUILTIN = ['squat', 'pushup', 'lunge', 'plank', 'compress', 'cpr'];
+const PRESET_CATS = [
+  ['하체', ['squat', 'lunge', 'deadlift', 'bridge', 'chair', 'wallsit']],
+  ['상체', ['pushup', 'press', 'curl', 'raise']],
+  ['몸통', ['plank', 'situp', 'legraise']],
+  ['전신·유산소', ['burpee', 'jack', 'gait', 'knees']],
+  ['균형·체조·유연성', ['balance', 'scale', 'vsit', 'bend']],
+  ['응급처치', ['cpr']],
+];
+const BUILTIN = PRESET_CATS.reduce((a, c) => a.concat(c[1]), []);
+/** 준비된 동작 타일(갈래별). 그린 뒤 presetDraw() 로 그림을 넣는다 */
+function presetTiles() {
+  return PRESET_CATS.map(([cat, ids]) => `<h4 class="cat-h">${cat}</h4><div class="tiles">${ids.map((id) => { const d = MC.MOTIONS[id]; return `<button class="tile" type="button" data-motion="${id}"><canvas width="152" height="152" data-fig="${id}"></canvas>${esc(d.name)}<small>${esc(targetText(d, d.target))}</small></button>`; }).join('')}</div>`).join('');
+}
+function presetDraw() {
+  $$('[data-fig]').forEach((cv) => { const m = MC.MOTIONS[cv.dataset.fig], d = m.demo; Fig.draw(cv, d[m.tile == null ? d.length - 1 : m.tile], Object.assign({ size: 76 }, INK_FIG)); });
+}
 function viewPreset() {
   const saved = store.get('customs', []);
   show(`<div class="wrap view">
     <h1>준비된 동작으로 해 보기</h1>
-    <p class="lead">올릴 영상이 아직 없을 때 쓰는 기본 동작입니다. 기준값이 미리 들어 있습니다.</p>
-    <div class="tiles" style="margin-top:20px">
-      ${BUILTIN.map((id) => `<button class="tile" type="button" data-motion="${id}"><canvas width="152" height="152" data-fig="${id}"></canvas>${esc(MC.MOTIONS[id].name)}<small>${esc(targetText(MC.MOTIONS[id], MC.MOTIONS[id].target))}</small></button>`).join('')}
-    </div>
+    <p class="lead">올릴 영상이 없어도 바로 쓸 수 있는 동작 ${BUILTIN.length}가지입니다. 기준값과 그림 시범이 미리 들어 있습니다. 누르면 그 동작으로 프로젝트가 만들어집니다.</p>
+    ${presetTiles()}
+    <p class="note" style="margin-top:14px">기준값은 일반적인 운동 지도 원칙으로 정한 것입니다. 실제 영상으로 끝까지 확인한 동작은 스쿼트이고, 나머지는 수업에 쓰기 전에 교수자가 직접 해 보고 확인해 주세요. 수업의 기준이 다르면 모범 영상을 올리는 쪽이 정확합니다.</p>
     ${saved.length ? `<section class="sec"><h2>전에 올린 모범</h2><ul class="rows">${saved.map((s, i) => `<li><button class="row" type="button" data-saved="${i}"><span class="t">${esc(s.n)}</span><span class="s">다시 쓰기</span></button></li>`).join('')}</ul></section>` : ''}
     <div class="btns" style="margin-top:28px"><button class="btn main" id="pUp" type="button">내 영상으로 프로젝트 만들기</button></div>
   </div>`, { nav: true, title: '준비된 동작' });
-  $$('[data-fig]').forEach((cv) => { const d = MC.MOTIONS[cv.dataset.fig].demo; Fig.draw(cv, d[d.length - 1], Object.assign({ size: 76 }, INK_FIG)); });
+  presetDraw();
   $$('[data-motion]').forEach((b) => { b.onclick = () => startWith(MC.MOTIONS[b.dataset.motion], b.dataset.motion, ''); });
   $$('[data-saved]').forEach((b) => { b.onclick = () => { try { const s = saved[+b.dataset.saved], d = Object.assign(MC.unpackDef(s), s.g ? { target: s.g } : {}), old = Proj.all().find((p) => p.mo && p.mo.n === s.n); if (old) { Make.def = d; Make.flip = old.flip || null; Make.n = null; Make.pid = old.id; nav('make'); } else startWith(d, s, s.n); } catch (e) { toast('불러오지 못했습니다'); } }; });
   $('#pUp').onclick = () => { Make.pid = null; Make.pname = ''; nav('new'); };
@@ -2142,7 +2395,7 @@ function viewMake() {
     <section class="sec"><div class="step-h"><span class="num">2</span><h2>수업 이름과 목표</h2></div>
       <label class="f" for="mTitle">수업 이름</label>
       <input class="in" id="mTitle" maxlength="40" placeholder="예: 웨이트트레이닝 3주차" value="${esc(Make.title)}">
-      <div class="pair"><div><label class="f" for="mN">${def.kind === 'hold' ? '유지 시간(초)' : def.kind === 'rate' ? '압박 횟수' : '목표 횟수'}</label><input class="in num" id="mN" type="number" inputmode="numeric" min="1" max="600" value="${n}"></div></div>
+      <div class="pair"><div><label class="f" for="mN">${def.kind === 'hold' ? '유지 시간(초)' : def.kind === 'rate' ? '압박 횟수' : def.cnt ? `목표 ${def.cnt} 수` : '목표 횟수'}</label><input class="in num" id="mN" type="number" inputmode="numeric" min="1" max="600" value="${n}"></div></div>
       ${def.custom && Make.flip && Api.on ? `<label class="check"><input type="checkbox" id="mFlipOn" ${Make.showFlip ? 'checked' : ''}><span>학생 화면에 모범 장면 보여 주기<br><span class="note">영상에서 뽑은 작은 사진 ${Make.flip.frames.length}장이 기록 서버에 저장됩니다. 끄면 뼈대 그림만 보입니다.</span></span></label>` : ''}
     </section>
 
@@ -2301,16 +2554,16 @@ const PROS = [
   ['교수자의 채점 시간을 줄임', '현황판에서 점수가 낮은 학생이 위에 보이고, 반에서 가장 흔한 실수가 요약됩니다. 답장 초안이 기록에서 만들어지고, 엑셀용 파일로 내려받습니다.'],
   ['AI 판정과 사람의 확인을 함께', '시험에서는 학생 영상을 함께 받아, 교수자가 AI 점수를 영상으로 다시 확인합니다.'],
   ['연습과 시험을 분명히 나눔', '시험에서는 찍는 동안 교정과 효과음, 점수가 나오지 않습니다. 정해진 기회(기본 2번) 안에서 찍고 그중 하나를 골라 학번당 한 번만 제출합니다. 점수와 해설은 교수자 현황판에만 보입니다. 시험 링크를 만들 때 같은 동작의 연습용 링크가 함께 만들어집니다.'],
-  ['다른 학과로 넓히기 쉬움', '관절 각도로 나타낼 수 있는 동작이면 추가 개발 없이 모범 영상만 올리면 됩니다. 학과별 예시는 활용 분야 화면에 정리했습니다.'],
+  ['다른 학과로 넓히기 쉬움', '관절 각도로 나타낼 수 있는 동작이면 추가 개발 없이 모범 영상만 올리면 됩니다. 영상이 없어도 준비된 동작 22가지에서 골라 바로 시작할 수 있습니다. 학과별 예시는 활용 분야 화면에 정리했습니다.'],
   ['기기 사정에 맞춰 동작', '그래픽 가속이 안 되는 폰은 자동으로 일반 방식으로 바꾸고, 모델은 한 번 받으면 기기에 저장합니다. 카메라가 없는 PC에서도 찍어 둔 영상으로 채점 과정을 볼 수 있습니다.'],
   ['관리가 단순함', '프로그램 전체가 파일 하나이고, 판정 엔진과 기록 서버, 화면 흐름을 자동 시험으로 확인합니다. 다음 담당자를 위한 인수인계 문서를 함께 둡니다.'],
 ];
 const LIMITS = [
   ['카메라 한 대로 추정한 각도입니다', '±10° 안팎의 오차가 있어 정밀 측정이나 의학적 평가에는 쓰지 않습니다.', '통과 기준에 여유를 두었고(모범 깊이의 85%, 자세 차이 25°), 성적에 반영할 때는 제출 영상으로 다시 확인합니다.'],
   ['한 사람의 온몸이 보여야 합니다', '여럿이 찍히면 한 사람만 읽고, 몸이 가려지거나 역광이면 인식이 떨어집니다.', '시작 전에 온몸이 1초 동안 보여야 다음으로 넘어갑니다.'],
-  ['해설은 정해진 내용 안에서만 나옵니다', '자세 해설은 준비된 동작(스쿼트, 푸시업, 런지, 플랭크, 가슴압박)에 대해 미리 적어 둔 글입니다. 올린 모범 동작에는 관절 종류에 따른 일반 설명만 붙고, 학생 개인의 체형이나 병력은 반영하지 못합니다.', '교수자가 현황판에서 해설을 바탕으로 한 답장 초안을 고쳐 써서 보냅니다.'],
+  ['해설은 정해진 내용 안에서만 나옵니다', '자세 해설은 준비된 동작 22가지에 대해 미리 적어 둔 글입니다. 올린 모범 동작에는 관절 종류에 따른 일반 설명만 붙고, 학생 개인의 체형이나 병력은 반영하지 못합니다.', '교수자가 현황판에서 해설을 바탕으로 한 답장 초안을 고쳐 써서 보냅니다.'],
   ['관절 각도로 나타낼 수 있는 동작만 봅니다', '손가락 모양, 표정, 공이나 라켓 같은 도구, 힘의 세기, 호흡은 보지 못합니다.', '심폐소생술처럼 AI가 못 보는 단계는 교수자가 현황판에서 직접 체크합니다.'],
-  ['실제 영상으로 끝까지 확인한 동작은 아직 스쿼트입니다', '푸시업, 런지, 플랭크, 가슴압박은 가상 수치로 시험했고, 종목 기술은 모범 영상을 올려 확인해야 합니다.', '영상을 올리면 읽은 결과(기준 관절, 각도, 반복 수)를 먼저 보여 주어, 기준이 맞는지 교수자가 확인한 뒤 씁니다.'],
+  ['실제 영상으로 끝까지 확인한 동작은 아직 스쿼트입니다', '준비된 동작 22가지 가운데 스쿼트를 뺀 나머지(버피, 데드리프트, 걸음걸이, 균형 등)는 일반적인 기준값으로 만들어 가상 수치로만 시험했습니다. 누운 자세와 빠른 동작은 인식이 덜 정확할 수 있고, 종목 기술은 모범 영상을 올려 확인해야 합니다.', '영상을 올리면 읽은 결과(기준 관절, 각도, 반복 수)를 먼저 보여 주어, 기준이 맞는지 교수자가 확인한 뒤 씁니다.'],
   ['본인 확인 수단이 없습니다', '이름과 학번을 직접 적는 방식이라 대신 해 주는 것을 막지 못합니다.', '시험에서는 영상을 함께 받아 교수자가 확인합니다.'],
   ['기기와 브라우저의 영향을 받습니다', '첫 실행 때 10~17MB를 내려받고, 오래된 폰은 빠른 동작을 놓칠 수 있습니다. 카카오톡 안에서 열면 카메라가 막히는 경우가 있습니다.', '수업 전에 와이파이에서 한 번 열어 두고, 카메라가 안 켜지면 크롬이나 사파리로 열도록 공지문에 안내합니다.'],
   ['무료 서버의 한도 안에서 동작합니다', '수십 명이 같은 순간에 제출하면 일부가 늦어질 수 있습니다. 실제 한도는 수업 규모로 시험해 봐야 합니다.', '학생 화면이 세 번까지 다시 보내고, 게임 방은 2~6명 단위로 쓰기를 권합니다.'],
@@ -2328,6 +2581,7 @@ function viewJudge() {
     ${voicesHtml()}
     ${whyHtml()}
     ${archHtml()}
+    ${teamHtml()}
     ${stageHtml()}
     ${qaHtml()}
     <section class="sec" id="try"><h2>3분 만에 직접 해 보기</h2>
@@ -2459,31 +2713,31 @@ const DEPTS = [
   ['leisure', '스포츠레저학과', '수상·레저 종목의 기본 자세와 안전 교육', [
     ['수영 지상 훈련', '스트림라인 자세로 버티는 시간, 팔 젓기 동작을 모범 영상대로 반복합니다.'],
     ['레저 종목 기본기', '서핑 일어서기, 패들 젓기, 골프 준비 자세처럼 물에 들어가기 전에 익히는 동작.'],
-    ['수상 안전과 응급처치', '심폐소생술 가슴압박의 속도와 팔 자세. 준비된 동작으로 들어 있습니다.']]],
+    ['수상 안전과 응급처치', '심폐소생술의 절차 안내와 가슴압박의 속도·팔 자세. 준비된 동작으로 들어 있습니다.']]],
   ['pe', '체육학과', '종목 실기의 기본기 연습과 실기 시험', [
-    ['종목 기본기', '농구 슛 자세, 배구 받기 자세, 체조 기본 자세를 교수자 시범 영상 기준으로 연습합니다.'],
+    ['종목 기본기', '농구 슛 자세, 배구 받기 자세를 교수자 시범 영상 기준으로 연습합니다. 체조 수평 균형과 V자 앉기는 준비된 동작으로 들어 있습니다.'],
     ['시험 전 연습', '연습 방식에서 정확한 횟수와 고칠 점을 횟수 제한 없이 확인합니다.'],
     ['실기 시험', '시험 방식에서는 교정과 점수 없이 정해진 기회 안에 찍어 제출하고, 교수자가 점수와 영상을 함께 봅니다.']]],
   ['rx', '운동처방학과', '처방한 동작의 깊이와 각도를 숫자로', [
-    ['처방 동작 교육', '스쿼트, 런지, 플랭크의 깊이와 정렬. 준비된 동작이라 영상 없이 바로 씁니다.'],
+    ['처방 동작 교육', '스쿼트, 런지, 데드리프트, 플랭크의 깊이와 정렬, 제자리 걸음과 한 발 서기. 준비된 동작이라 영상 없이 바로 씁니다.'],
     ['각도 변화 기록', '반복마다 무릎이나 어깨가 얼마나 굽혀졌는지 그래프로 남습니다.'],
     ['집에서 하는 운동', '대상자에게 링크를 보내 집에서 한 기록을 현황판으로 받아 봅니다.']]],
   ['coach', '생활스포츠지도학과', '가르치는 사람이 되어 써 보는 지도 실습', [
     ['지도 실습', '학생이 지도자가 되어 모범 영상을 올리고, 회원 역할의 동료에게 링크를 보내 결과를 확인합니다.'],
-    ['그룹 운동', '준비 운동이나 서킷 동작을 게임 방식으로 모두 동시에 시작합니다.'],
+    ['그룹 운동', '버피, 팔 벌려 뛰기 같은 준비 운동이나 서킷 동작을 게임 방식으로 모두 동시에 시작합니다.'],
     ['자격 실기 준비', '실기 종목의 기본 자세를 정확한 횟수로 반복 연습합니다.']]],
   ['senior', '시니어운동처방학과', '어르신 운동을 안전한 범위와 속도로', [
-    ['일상 기능 동작', '의자에서 일어서기의 횟수, 한 발로 서서 버티는 시간처럼 생활과 이어지는 동작.'],
+    ['일상 기능 동작', '의자에서 일어서기의 횟수, 한 발로 서서 버티는 시간처럼 생활과 이어지는 동작. 둘 다 준비된 동작으로 들어 있습니다.'],
     ['얕고 느린 기준', '모범 영상의 깊이와 속도가 그대로 기준이 됩니다. 얕게, 천천히 찍으면 그만큼만 요구합니다.'],
     ['큰 글씨와 음성 안내', '화면을 보지 않아도 횟수와 고칠 점을 말로 알려 줍니다. 균형 동작은 잡을 곳 옆에서 하도록 안내하세요.']]],
 ];
 const EXTS = [
   ['bow', '호텔·관광·항공 서비스', '인사와 응대 자세', '인사 각도와 바른 선 자세는 지금 방식으로 됩니다.', '미소 같은 표정은 얼굴 인식을 더해야 합니다.'],
-  ['cpr', '보건·간호·응급구조', '심폐소생술과 환자 이동 자세', '가슴압박의 속도와 팔 자세는 준비된 동작으로 들어 있습니다.', '붕대법처럼 손과 도구를 보는 실습은 손·물체 인식을 더해야 합니다.'],
+  ['cpr', '보건·간호·응급구조', '심폐소생술과 환자 이동 자세', '심폐소생술(6단계 절차 안내, 가슴압박의 속도와 팔 자세)은 준비된 동작으로 들어 있습니다.', '붕대법처럼 손과 도구를 보는 실습은 손·물체 인식을 더해야 합니다.'],
   ['rom', '물리치료·작업치료·재활', '관절이 움직이는 범위 기록', '팔 올리기, 무릎 굽히기 각도를 반복마다 기록해 변화를 봅니다.', '임상 측정 수준의 정확도는 여러 방향 촬영을 합쳐야 합니다.'],
   ['dance', '공연·무용·연기', '안무와 기본 동작 따라 하기', '한 동작씩 끊어서 따라 하는 연습은 지금 됩니다.', '여러 동작이 이어지는 안무 전체는 순서 인식을 더해야 합니다.'],
   ['jack', '유아교육·사회복지', '율동과 체조 지도 연습', '예비 교사가 율동을 모범대로 익히고, 게임 방식으로 함께 해 봅니다.', '여러 아이를 한 화면에서 보는 기능은 아직 없습니다.'],
-  ['push', '경찰·소방·군 계열', '체력 검정 준비', '팔굽혀펴기는 준비된 동작으로 들어 있고, 정확한 횟수를 따로 셉니다.', '윗몸일으키기처럼 누워서 하는 종목은 실제 영상으로 확인이 필요합니다.'],
+  ['push', '경찰·소방·군 계열', '체력 검정 준비', '팔굽혀펴기는 준비된 동작으로 들어 있고, 정확한 횟수를 따로 셉니다.', '윗몸일으키기도 준비된 동작에 넣었지만, 누워서 하는 종목은 실제 영상으로 확인이 필요합니다.'],
 ];
 function viewUses() {
   show(`<div class="wrap wide view">
@@ -2858,8 +3112,188 @@ const Coach = (() => {
         '옆에서 영상을 찍어 어깨, 팔꿈치, 손이 수직선 위에 있는지 확인합니다.'],
       note: '이 프로그램은 압박 깊이(성인 약 5cm)와 손의 위치는 재지 못합니다. 마네킹 실습에서 교수자의 확인을 받으세요.',
     },
+
+    deadlift: {
+      mus: '엉덩이(대둔근), 허벅지 뒤쪽(햄스트링), 허리를 세우는 근육(척추기립근). 등과 복근이 몸통을 단단히 잡아 줍니다.',
+      good: '엉덩이 관절을 접는 깊이와 속도가 기준 안에 들었습니다. 다음 단계로는 가벼운 봉이나 케틀벨을 들고 같은 자세를 유지해 보세요.',
+      depth: ['엉덩이 관절을 충분히 접지 않으면 엉덩이와 허벅지 뒤쪽이 늘어나는 구간이 빠져, 허리만 숙였다 펴는 동작이 됩니다.',
+        '무릎은 살짝만 굽힌 채, 엉덩이를 뒤쪽 벽에 닿게 한다는 느낌으로 빼면서 상체를 숙입니다. 허벅지 뒤쪽이 팽팽해지는 지점까지 내려갑니다.',
+        '벽 터치 연습: 벽에서 한 발 떨어져 등지고 서서, 엉덩이로 벽을 살짝 치고 돌아오기를 10회 합니다.'],
+      squatty: ['무릎을 많이 굽히면 스쿼트에 가까워져, 엉덩이와 허벅지 뒤쪽 대신 허벅지 앞쪽이 주로 쓰입니다.',
+        '정강이를 거의 수직으로 세워 두고 무릎은 살짝만 굽힙니다. 앉는 것이 아니라 엉덩이를 뒤로 보내는 동작입니다.',
+        '긴 막대를 정강이 앞에 세워 두고, 무릎이 막대를 밀지 않게 하며 숙이는 연습을 합니다.'],
+      note: '허리가 둥글게 말리는지는 이 프로그램이 재지 못합니다. 무게를 들 때는 교수자가 옆에서 허리 모양을 확인해야 합니다.',
+    },
+    bridge: {
+      mus: '엉덩이(대둔근)와 허벅지 뒤쪽(햄스트링). 복근이 허리가 꺾이지 않게 잡아 줍니다.',
+      good: '엉덩이를 드는 높이와 속도가 기준 안에 들었습니다. 다음 단계로는 가장 높은 지점에서 2초 멈추거나 한쪽 다리를 펴고 해 보세요.',
+      depth: ['엉덩이를 끝까지 들지 않으면 엉덩이 근육이 가장 강하게 수축하는 구간이 빠집니다.',
+        '뒤꿈치로 바닥을 밀어 어깨, 엉덩이, 무릎이 일직선이 될 때까지 올립니다. 허리를 꺾어 올리지 말고 엉덩이를 조여서 올립니다.',
+        '가장 높은 지점에서 3초씩 버티는 브리지를 8회 합니다.'],
+      feet: ['발이 엉덩이에서 멀면 엉덩이 대신 허벅지 뒤쪽에 힘이 몰려 쥐가 나기 쉽습니다.',
+        '엉덩이를 들었을 때 무릎이 직각에 가깝도록 발을 엉덩이 쪽으로 당겨 놓습니다.',
+        '누운 채 손끝이 뒤꿈치에 닿을락 말락 한 자리에 발을 두고 시작해 보세요.'],
+    },
+    chair: {
+      mus: '허벅지 앞쪽(대퇴사두근)과 엉덩이(대둔근). 일어서고 앉는 일상 동작의 다리 힘과 균형을 보여 줍니다.',
+      good: '끝까지 일어서고 끝까지 앉았습니다. 30초 동안 몇 번 하는지 기록해 두면 다리 힘의 변화를 볼 수 있습니다.',
+      depth: ['무릎과 엉덩이를 다 펴지 않으면 일어서는 동작의 마지막 구간에서 쓰이는 엉덩이 힘이 빠집니다.',
+        '발을 엉덩이너비로 벌리고 상체를 살짝 앞으로 기울여 일어선 뒤, 무릎과 엉덩이를 끝까지 폅니다.',
+        '의자 앞에 서서 3초에 걸쳐 천천히 앉았다가 바로 일어서기를 8회 합니다.'],
+      lock: ['엉덩이가 의자에 닿기 전에 다시 일어서면 움직이는 범위가 줄어 횟수만 늘어납니다.',
+        '엉덩이가 의자에 완전히 닿은 뒤 다음 번을 시작합니다. 털썩 주저앉지 않고 조절하며 앉습니다.',
+        '앉을 때 3초를 세며 내려가는 연습을 합니다.'],
+      lean: ['상체를 지나치게 숙여 반동으로 일어서면 다리 힘 대신 허리와 반동을 쓰게 됩니다.',
+        '가슴을 펴고 시선을 정면에 둔 채, 발바닥 전체로 바닥을 밀며 일어섭니다.',
+        '팔을 가슴 앞에 모으고 천천히 일어서는 연습을 합니다.'],
+      note: '어지럽거나 무릎이 아프면 바로 멈추세요. 넘어질 위험이 있는 분은 벽 옆이나 보호자 곁에서 합니다.',
+    },
+    wallsit: {
+      mus: '허벅지 앞쪽(대퇴사두근)이 버티고, 엉덩이와 종아리가 돕습니다.',
+      good: '목표 시간 동안 무릎 각도와 상체 자세를 지켰습니다. 시간을 10초씩 늘려 보세요.',
+      knee: ['무릎 각도가 직각에서 벗어나면 허벅지에 걸리는 부하가 달라집니다. 너무 높으면 운동이 되지 않고, 너무 낮으면 무릎 앞쪽에 부담이 커집니다.',
+        '허벅지가 바닥과 나란하고 무릎이 발목 바로 위에 오도록 발 위치를 맞춥니다.',
+        '처음에는 무릎을 조금 덜 굽힌 자세로 20초씩 3번 버팁니다.'],
+      lean: ['등이 벽에서 떨어지면 허벅지 대신 허리로 버티게 됩니다.', '뒤통수, 등, 엉덩이를 벽에 붙이고 배에 힘을 줍니다.', ''],
+    },
+    press: {
+      mus: '어깨(삼각근)와 팔 뒤쪽(상완삼두근). 복근과 엉덩이가 몸통이 젖혀지지 않게 잡아 줍니다.',
+      good: '팔을 펴는 범위와 몸통 자세가 기준 안에 들었습니다. 무게를 조금 올리거나 내리는 구간을 3초로 늘려 보세요.',
+      depth: ['팔을 끝까지 펴지 않으면 어깨와 팔 뒤쪽 근육이 마지막 구간에서 쓰이지 않습니다.',
+        '손목과 팔꿈치가 수직이 되게 한 채 머리 위로 곧게 밀어, 팔꿈치를 다 폅니다.',
+        '무게 없이 막대나 수건을 잡고 끝까지 펴는 동작을 10회 합니다.'],
+      reach: ['팔이 머리 위가 아니라 앞쪽으로 나가면 어깨 앞쪽에만 부담이 실리고 허리가 젖혀집니다.',
+        '끝 자세에서 팔이 귀 옆에 오도록 밉니다.',
+        '벽에 등을 대고 서서 팔을 벽을 따라 올리는 연습을 합니다.'],
+      lean: ['허리를 젖히며 밀면 무게가 허리에 실립니다.', '갈비뼈를 내리고 배와 엉덩이에 힘을 준 채 밉니다.', '앉아서 하는 프레스로 몸통을 고정하는 감각을 먼저 익힙니다.'],
+    },
+    curl: {
+      mus: '팔 앞쪽(상완이두근)과 아래팔.',
+      good: '팔을 굽히는 범위와 팔꿈치 위치가 기준 안에 들었습니다. 내리는 구간을 3초로 늘려 보세요.',
+      depth: ['팔꿈치를 충분히 굽히지 않으면 팔 앞쪽 근육이 가장 짧아지는 구간이 빠집니다.',
+        '손이 어깨 가까이 올 때까지 굽히고, 내려올 때는 팔을 거의 다 폅니다.',
+        '가벼운 무게로 올릴 때 1초, 내릴 때 3초를 세며 8회 합니다.'],
+      swing: ['팔꿈치가 앞으로 나가면 어깨가 일을 나눠 가져가 팔 앞쪽 자극이 줄어듭니다.',
+        '팔꿈치를 옆구리에 붙여 고정하고 아래팔만 움직입니다.',
+        '등을 벽에 대고 서서 하면 팔꿈치와 몸통이 고정됩니다.'],
+      lean: ['몸을 흔들어 반동으로 올리면 팔 대신 허리가 일을 합니다.', '무게를 줄이고 몸통을 세운 채 팔만 움직입니다.', ''],
+    },
+    raise: {
+      mus: '어깨 옆쪽(측면 삼각근).',
+      good: '팔을 드는 높이와 팔꿈치 자세가 기준 안에 들었습니다. 가장 높은 지점에서 1초 멈춰 보세요.',
+      depth: ['팔을 어깨 높이 가까이 올리지 않으면 어깨 옆쪽 근육이 충분히 쓰이지 않습니다.',
+        '팔꿈치를 살짝만 굽힌 채, 팔이 바닥과 나란해질 때까지 옆으로 듭니다.',
+        '무게 없이 거울을 보며 양팔이 같은 높이까지 오르는지 확인합니다.'],
+      high: ['어깨 높이보다 많이 올리면 어깨 관절 안쪽이 눌리기 쉽고, 목 옆 근육(승모근)이 대신 일합니다.',
+        '팔이 바닥과 나란한 높이에서 멈춥니다. 어깨를 으쓱하지 않습니다.', ''],
+      elbow: ['팔꿈치를 많이 굽히면 무게가 몸 가까이 와서 어깨에 걸리는 부하가 줄어듭니다.', '팔꿈치는 살짝만 굽힌 채 고정합니다.', ''],
+    },
+    situp: {
+      mus: '배 앞쪽(복직근)과 엉덩이 관절을 접는 근육(장요근).',
+      good: '올라오는 범위와 속도가 기준 안에 들었습니다. 30초나 1분 동안의 횟수를 기록해 두고 비교해 보세요.',
+      depth: ['상체를 충분히 일으키지 않으면 복근이 수축하는 범위가 줄어듭니다.',
+        '턱을 살짝 당기고, 등을 둥글게 말며 가슴이 무릎 쪽으로 갈 때까지 올라옵니다. 목을 손으로 당기지 않습니다.',
+        '올라오는 구간 대신 천천히 내려가는 구간만 5회 연습합니다.'],
+      lock: ['등이 바닥에 닿기 전에 다시 올라오면 반동을 쓰게 되고 범위가 줄어듭니다.', '어깨뼈가 바닥에 닿을 때까지 내려간 뒤 다음 번을 시작합니다.', ''],
+      note: '허리에 통증이 있으면 멈추고, 크런치처럼 범위가 작은 동작으로 바꾸세요.',
+    },
+    legraise: {
+      mus: '배 아래쪽(복직근)과 엉덩이 관절을 접는 근육(장요근).',
+      good: '다리를 드는 범위와 속도가 기준 안에 들었습니다. 내리는 구간을 3초로 늘려 보세요.',
+      depth: ['다리를 충분히 올리지 않으면 움직이는 범위가 작아 복근 자극이 줄어듭니다.', '허리를 바닥에 붙인 채 다리가 바닥과 수직이 될 때까지 올립니다.', '무릎을 굽힌 채 올리는 동작부터 시작합니다.'],
+      lock: ['다리를 조금만 내렸다 올리면 복근이 길게 늘어나는 구간이 빠집니다.', '허리가 뜨지 않는 범위 안에서 다리를 바닥 가까이까지 내립니다.', ''],
+      knee: ['무릎을 굽히면 지렛대가 짧아져 복근에 걸리는 부하가 줄어듭니다.', '무릎을 편 채 올리고 내립니다. 허리가 바닥에서 뜨면 무릎을 펴는 것보다 내리는 범위를 줄이는 것이 먼저입니다.', ''],
+      note: '허리가 바닥에서 뜨는지는 이 프로그램이 재지 못합니다. 허리가 뜨거나 아프면 다리를 내리는 범위를 줄이세요.',
+    },
+    burpee: {
+      mus: '전신. 다리, 가슴과 팔, 몸통이 차례로 쓰이고 심박수가 빠르게 오릅니다.',
+      good: '엎드린 자세와 일어서는 자세가 모두 기준 안에 들었습니다. 일정한 속도로 30초 동안 몇 번 하는지 기록해 보세요.',
+      depth: ['엎드리는 구간을 건너뛰면 가슴, 팔, 몸통이 쓰이는 부분이 빠집니다.',
+        '손을 어깨 아래 바닥에 짚고 두 발을 뒤로 보내, 어깨가 손 위에 오는 엎드린 자세를 분명히 만든 뒤 돌아옵니다.',
+        '발을 뛰어 보내지 않고 한 발씩 걸어 보내는 버피를 5회 합니다.'],
+      line: ['엎드렸을 때 허리가 처지면 발을 뒤로 보내는 충격이 허리에 실립니다.',
+        '발을 뒤로 보내는 순간 배와 엉덩이에 힘을 주어 머리부터 뒤꿈치까지 일직선을 만듭니다.',
+        '플랭크 20초로 일직선 감각을 먼저 익힙니다.'],
+      lock: ['끝까지 일어서지 않으면 엉덩이를 펴는 구간이 빠지고 다음 반복의 자세가 무너집니다.', '일어설 때 엉덩이와 무릎을 다 펴고, 가능하면 가볍게 뛰어오릅니다.', ''],
+    },
+    jack: {
+      mus: '어깨, 종아리, 엉덩이 옆쪽. 전신을 리듬 있게 써서 심박수를 올리는 준비 운동입니다.',
+      good: '팔과 발의 범위가 기준 안에 들었습니다. 30초 동안 일정한 박자로 이어 가 보세요.',
+      depth: ['팔을 머리 위까지 올리지 않으면 어깨가 움직이는 범위가 절반이 됩니다.',
+        '뛰면서 양팔을 옆으로 크게 돌려, 머리 위에서 두 손이 가까워질 때까지 올립니다.',
+        '뛰지 않고 한 발씩 옆으로 디디며 팔만 크게 올리는 동작을 10회 합니다.'],
+      feet: ['발을 충분히 벌리지 않으면 다리와 엉덩이 옆쪽이 쓰이지 않습니다.', '팔이 올라갈 때 발을 어깨너비보다 넓게 벌려 착지합니다. 무릎은 살짝 굽혀 충격을 받습니다.', ''],
+      lock: ['팔을 끝까지 내리지 않으면 동작이 작아지고 박자가 흐트러집니다.', '팔이 허벅지 옆에 올 때까지 내리며 발을 모읍니다.', ''],
+    },
+    gait: {
+      mus: '엉덩이(대둔근, 중둔근), 허벅지 앞뒤, 종아리. 걷기는 좌우가 번갈아 같은 일을 하므로 좌우 차이가 중요한 관찰점입니다.',
+      good: '걸음마다 무릎 굽힘과 상체 자세가 기준 안에 들었습니다. 좌우 차이와 분당 걸음 수를 기록해 두고 다음 측정과 비교해 보세요.',
+      depth: ['발을 뗄 때 무릎이 충분히 굽혀지지 않으면 발끝이 바닥에 끌리기 쉽고 걸음이 짧아집니다.',
+        '발을 뗄 때 무릎을 자연스럽게 굽혀 발이 바닥에서 떨어지게 하고, 뒤꿈치부터 디딥니다.',
+        '제자리에서 무릎을 평소보다 조금 높이 들며 20걸음 걷습니다.'],
+      lock: ['디딘 다리가 펴지지 않은 채 다음 걸음으로 넘어가면 구부정한 걸음이 됩니다.', '디딘 다리의 무릎과 엉덩이를 펴서 몸을 세운 뒤 다음 발을 뗍니다.', ''],
+      lean: ['상체가 숙여진 채 걸으면 보폭이 줄고 허리에 부담이 갑니다.',
+        '시선을 멀리 두고 가슴을 편 채 걷습니다. 팔은 어깨에서 자연스럽게 흔듭니다.',
+        '벽에 등을 대고 선 자세를 만든 뒤, 그 자세 그대로 걸어 봅니다.'],
+      note: '이 프로그램은 카메라 한 대로 무릎 굽힘, 상체 기울기, 좌우 차이, 걸음 수만 봅니다. 보폭, 발이 땅을 미는 힘, 발목의 움직임은 재지 못하므로 정밀한 보행 분석을 대신하지 않습니다.',
+    },
+    knees: {
+      mus: '엉덩이 관절을 접는 근육(장요근), 허벅지 앞쪽, 복근.',
+      good: '무릎을 올리는 높이와 상체 자세가 기준 안에 들었습니다. 박자를 조금 빠르게 해 보세요.',
+      depth: ['무릎을 허리 높이까지 올리지 않으면 엉덩이 관절을 접는 근육과 복근이 쓰이는 범위가 줄어듭니다.',
+        '디딘 다리로 곧게 선 채, 반대쪽 허벅지가 바닥과 나란해질 때까지 올립니다.',
+        '벽을 한 손으로 짚고 한쪽씩 천천히 10회 올립니다.'],
+      lean: ['상체를 뒤로 젖히거나 숙이면 무릎이 높이 올라간 것처럼 보일 뿐 실제 범위는 줄어듭니다.', '배에 힘을 주고 상체를 곧게 세운 채 무릎만 올립니다.', ''],
+    },
+    balance: {
+      mus: '디딘 다리의 엉덩이 옆쪽(중둔근), 발목 주변 근육, 몸통. 균형은 근력과 함께 발바닥 감각, 눈, 귀 속 평형기관이 좌우합니다.',
+      good: '목표 시간 동안 한 발로 자세를 지켰습니다. 반대쪽 발로도 해 보고 좌우 시간을 비교해 보세요.',
+      lean: ['상체가 크게 기울면 무게중심이 디딘 발 밖으로 나가 균형을 잃습니다.',
+        '시선을 정면의 한 점에 고정하고, 배에 힘을 주어 상체를 곧게 세웁니다.',
+        '벽에 손끝을 살짝 대고 서는 것부터 시작해 손을 떼는 시간을 늘립니다.'],
+      foot: ['든 발이 바닥에 닿은 시간은 한 발 서기로 치지 않습니다.', '든 발을 디딘 다리에 기대지 말고 바닥에서 떼어 유지합니다.', '10초씩 좌우 번갈아 3번 합니다.'],
+      knee: ['디딘 다리 무릎이 굽으면 허벅지로 버티는 자세가 되어 균형 감각을 제대로 볼 수 없습니다.', '디딘 다리를 곧게 펴되 뒤로 꺾이지 않게 합니다.', ''],
+      note: '넘어질 위험이 있으면 벽이나 의자 옆에서 하세요. 이 프로그램은 눈을 떴는지 감았는지 구분하지 못합니다.',
+    },
+    scale: {
+      mus: '디딘 다리의 엉덩이와 허벅지 뒤쪽, 든 다리의 엉덩이, 허리를 세우는 근육.',
+      good: '상체와 뒷다리가 일직선에 가깝게 유지됐습니다. 유지 시간을 2초씩 늘려 보세요.',
+      lean: ['상체가 충분히 숙여지지 않으면 수평 균형이 아니라 다리만 뒤로 든 자세가 됩니다.',
+        '상체와 뒷다리가 시소처럼 함께 움직이게, 다리를 드는 만큼 상체를 숙입니다.',
+        '의자 등받이를 잡고 상체와 뒷다리를 수평으로 만드는 연습을 합니다.'],
+      leg: ['뒷다리가 몸통 선보다 처지면 일직선이 무너집니다.', '든 다리의 엉덩이에 힘을 주어 발끝을 멀리 뻗습니다.', '엎드려 한 다리씩 들어 올리는 동작으로 엉덩이 힘을 기릅니다.'],
+      foot: ['뒷다리가 낮으면 수평 균형의 모양이 나오지 않습니다.', '든 다리의 엉덩이에 힘을 주어 발을 엉덩이 높이 가까이 올립니다.', ''],
+      knee: ['무릎이 굽으면 몸의 선이 끊어집니다.', '디딘 다리와 든 다리 모두 무릎을 폅니다.', ''],
+    },
+    vsit: {
+      mus: '배 앞쪽(복직근)과 엉덩이 관절을 접는 근육(장요근).',
+      good: 'V자 모양을 목표 시간 동안 지켰습니다. 유지 시간을 2초씩 늘려 보세요.',
+      fold: ['상체와 다리 사이가 벌어지면 복근으로 버티는 V자가 아니라 뒤로 기대어 앉은 자세가 됩니다.', '가슴과 허벅지를 서로 끌어당긴다는 느낌으로 모읍니다.', '무릎을 굽힌 턱 자세(무릎을 가슴 쪽으로 당긴 자세)로 먼저 균형을 잡습니다.'],
+      knee: ['무릎이 굽으면 다리의 무게가 몸 가까이 와서 난도가 낮아지고 선이 흐트러집니다.', '허벅지 앞쪽에 힘을 주어 무릎과 발끝을 폅니다.', ''],
+      lean: ['상체가 너무 서거나 누우면 엉덩이로 균형을 잡는 자세가 되지 않습니다.', '상체를 뒤로 30~40° 기울이고 그만큼 다리를 들어 균형점을 찾습니다.', ''],
+    },
+    bend: {
+      mus: '허벅지 뒤쪽(햄스트링), 엉덩이, 허리 근육의 유연성을 봅니다.',
+      good: '무릎을 편 채 목표 시간 동안 자세를 유지했습니다. 손끝이 닿는 자리를 기록해 두고 비교해 보세요.',
+      fold: ['상체가 덜 숙여지면 허벅지 뒤쪽이 충분히 늘어나지 않습니다.',
+        '숨을 내쉬며 엉덩이 관절부터 접어 가슴이 허벅지에 가까워지게 합니다. 반동을 주지 않습니다.',
+        '20초씩 3번, 아픈 지점이 아니라 당기는 느낌이 드는 지점에서 멈춥니다.'],
+      knee: ['무릎을 굽히면 허벅지 뒤쪽이 느슨해져 유연성을 제대로 볼 수 없습니다.', '무릎을 편 채 숙일 수 있는 데까지만 숙입니다.', ''],
+    },
   };
   KB.cpr = KB.compress;
+  // 준비된 동작에서 따로 적지 않은 항목에 쓰는 글
+  const STD = {
+    fast: ['반동으로 빠르게 하면 근육이 힘을 쓰는 시간이 줄고 관절이 충격을 받아 냅니다.', '가는 구간과 돌아오는 구간을 일정한 박자로 셉니다. 가장 힘든 지점에서 잠깐 멈추면 반동이 사라집니다.', '평소보다 느리게 5회 해 본 뒤 원래 속도로 돌아옵니다.'],
+    lock: ['시작 자세로 다 돌아오지 않으면 움직이는 범위가 줄어 횟수만 채우게 됩니다.', '한 번이 끝날 때마다 시작 자세로 완전히 돌아온 뒤 다음 반복을 시작합니다.', '한 번마다 시작 자세에서 1초 멈춥니다.'],
+    lean: ['상체가 기준보다 많이 기울면 무게중심이 달라져 허리에 부담이 가고 목표 근육의 자극이 줄어듭니다.', '배에 힘을 주고 상체를 곧게 세운 채 움직입니다.', ''],
+  };
+  // 결과 화면의 짧은 문구(고칠 점)가 비어 있는 동작은 위에 적은 '고치는 법'으로 채운다
+  for (const id in MC.MOTIONS) {
+    const d = MC.MOTIONS[id], kb = KB[id]; if (!kb) continue;
+    d.comments = Object.assign({}, d.comments);
+    Object.keys(d.labels || {}).forEach((k) => { if (!d.comments[k]) { const t = kb[k] || STD[k]; if (t) d.comments[k] = t[1]; } });
+  }
   // 올린 모범(동작을 알 수 없음)에 쓰는 설명. 관절의 종류에 따라 고른다
   const GEN = {
     depth: ['모범만큼 크게 움직이지 않으면 그 동작이 목표로 하는 관절의 움직임 범위와 근육 자극을 다 얻지 못합니다.', '', '끝 자세에서 3초씩 멈추는 연습을 하면 어디까지 가야 하는지 몸이 기억합니다.'],
@@ -2902,6 +3336,11 @@ const Coach = (() => {
     if (c.j === 'line') return `어깨, 엉덩이, 발목이 이루는 각도가 ${Math.round(Math.min(...vals))}°까지 꺾였습니다. 기준은 ${c.min}° 이상(일직선이 180°)입니다.`;
     if (c.j === 'lean' && c.ref == null) return `상체가 가장 많이 기울었을 때 ${Math.round(Math.max(...vals))}°였습니다. 기준은 ${c.max}° 이하입니다.`;
     const name = MC.JOINT_KO[c.j] || c.j, avg = Math.round(mean(vals));
+    if (c.j === 'stance') return `팔을 올렸을 때 발 사이 간격이 어깨너비의 ${Math.round(Math.min(...vals) * 100)}%였습니다. 기준은 ${Math.round(c.min * 100)}% 이상입니다.`;
+    if (c.ref == null) {
+      const over = c.max != null && Math.max(...vals) > c.max;
+      return `${k}회에서 ${name} 각도가 ${Math.round(over ? Math.max(...vals) : Math.min(...vals))}°까지 ${over ? '커졌' : '작아졌'}습니다. 기준은 ${over ? c.max + '° 이하' : c.min + '° 이상'}입니다.`;
+    }
     return `${k}회에서 ${name} 각도가 평균 ${avg}°였습니다. 모범은 ${c.ref}°이고, ${c.min}°에서 ${c.max}° 사이면 맞는 것으로 봅니다.`;
   }
   /** 올린 모범일 때의 고치는 법: 어느 쪽으로 얼마나 */
@@ -2927,14 +3366,27 @@ const Coach = (() => {
         if (shrink >= 8) sum.push(`뒤쪽 반복으로 갈수록 동작이 작아졌습니다(앞쪽 평균 ${Math.round(a)}°, 뒤쪽 평균 ${Math.round(b)}°). 근육이 지칠 때 흔히 보이는 모습이니, 횟수를 나누고 세트 사이에 30~60초 쉬어 보세요.`);
       }
     }
-    if (def.kind === 'rate' && res.extra) sum.push(`평균 속도는 분당 ${res.extra.rate == null ? '-' : res.extra.rate}회이고, 알맞은 속도(분당 ${def.rate ? def.rate.min : 100}~${def.rate ? def.rate.max : 120}회)로 누른 비율은 ${res.extra.rateOk}%입니다.`);
+    if (def.kind === 'rep' && P && P.side && reps.length >= 4) {              // 좌우가 번갈아 나오는 동작: 좌우 차이와 박자
+      const L = reps.filter((r) => r.sd === 'L' && isFinite(r.v)).map((r) => r.v), R = reps.filter((r) => r.sd === 'R' && isFinite(r.v)).map((r) => r.v), jn = MC.JOINT_KO[P.j] || '관절', unit = def.cnt || '회';
+      if (res.dur > 0) sum.push(`분당 약 ${Math.round(reps.length / res.dur * 60)}${unit}의 박자였습니다.`);
+      if (L.length >= 2 && R.length >= 2) {
+        const a = Math.round(mean(L)), b = Math.round(mean(R)), d = Math.abs(a - b);
+        sum.push(`왼쪽 ${L.length}${unit}의 ${jn} 각도는 평균 ${a}°, 오른쪽 ${R.length}${unit}은 평균 ${b}°입니다. 좌우 차이는 ${d}°로 ${d <= 8 ? '고른 편입니다' : (a > b ? '왼쪽' : '오른쪽') + '이 덜 굽혀집니다. 그쪽 다리를 조금 더 의식해서 들어 보세요'}.`);
+      } else sum.push('한쪽 다리만 또렷이 보여 좌우를 비교하지 못했습니다. 카메라를 대각선 앞에 두면 두 다리가 함께 보입니다.');
+    }
+    if (def.kind === 'hold' && def.sway && (res.series || []).length >= 8) {   // 한 발 서기: 상체 기울기가 얼마나 흔들렸는지
+      const s = sd(res.series.map((q) => q[1]));
+      sum.push(`서 있는 동안 상체 기울기의 흔들림은 ±${r1(s)}°였습니다(${s <= 1.5 ? '안정적' : s <= 3.5 ? '조금 흔들림' : '많이 흔들림'}).`);
+    }
+    if (def.kind === 'rate' && res.extra && res.n > 0) sum.push(`평균 속도는 분당 ${res.extra.rate == null ? '-' : res.extra.rate}회이고, 알맞은 속도(분당 ${def.rate ? def.rate.min : 100}~${def.rate ? def.rate.max : 120}회)로 누른 비율은 ${res.extra.rateOk}%입니다.`);
     if (def.kind === 'hold' && res.extra) sum.push(`전체 ${res.extra.total}초 가운데 바른 자세는 ${res.extra.okTime}초였습니다.`);
     const keys = Object.keys(faults).sort((a, b) => faults[b] - faults[a]).slice(0, 3);
     const items = keys.map((k) => {
-      const t = (kb && kb[k]) || null, g = GEN[k] || GEN[base(k)] || null;
+      const t = (kb && kb[k]) || (!def.custom && STD[k]) || null, g = GEN[k] || GEN[base(k)] || null;
       return { l: MC.labelOf(def, k), n: faults[k], seen: seen(def, res, k), why: t ? t[0] : g ? g[0] : '이 부분이 모범과 다르면 동작의 효과와 안정성이 달라집니다.', fix: t ? t[1] : (g && g[1]) || customFix(def, res, k), drill: t ? t[2] : (g && g[2]) || '' };
     });
-    return { mus: kb ? kb.mus : '', sum, items, good: items.length ? '' : (kb ? kb.good : '모범과 같은 범위와 속도로 움직였습니다. 지금 자세를 그대로 유지하세요.'), note: kb && kb.note ? kb.note : '' };
+    const none = !items.length && !(res.n > 0);            // 센 것이 하나도 없으면 칭찬하지 않는다
+    return { mus: kb ? kb.mus : '', sum, items, none, good: items.length ? '' : none ? '온몸이 화면에 들어오게 자리를 잡고, 준비 안내대로 선 다음 다시 해 보세요.' : (kb ? kb.good : '모범과 같은 범위와 속도로 움직였습니다. 지금 자세를 그대로 유지하세요.'), note: kb && kb.note ? kb.note : '' };
   }
   /** 결과 화면에 넣을 해설 */
   function html(ex) {
@@ -2942,13 +3394,13 @@ const Coach = (() => {
     const row = (t, v) => (v ? `<dt>${t}</dt><dd>${esc(v)}</dd>` : '');
     let out = '';
     if ((ex.sum && ex.sum.length) || ex.mus) out += `<section class="sec"><h2>자세 해설</h2>${ex.sum && ex.sum.length ? `<ul class="coach-sum">${ex.sum.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}${ex.mus ? `<p class="note" style="margin-top:8px"><b>주로 쓰는 곳.</b> ${esc(ex.mus)}</p>` : ''}</section>`;
-    out += `<section class="sec"><h2>고칠 점</h2><ul class="fix">${ex.items && ex.items.length ? ex.items.map((c) => `<li><b>${esc(c.l)} ${esc(c.n)}회</b><dl class="coach">${row('관찰', c.seen)}${row('이유', c.why)}${row('고치는 법', c.fix)}${row('연습', c.drill)}</dl></li>`).join('') : `<li class="fine"><b>기준에서 벗어난 곳이 없습니다</b>${esc(ex.good || '지금 자세를 그대로 유지하세요.')}</li>`}</ul>
+    out += `<section class="sec"><h2>고칠 점</h2><ul class="fix">${ex.items && ex.items.length ? ex.items.map((c) => `<li><b>${esc(c.l)} ${esc(c.n)}회</b><dl class="coach">${row('관찰', c.seen)}${row('이유', c.why)}${row('고치는 법', c.fix)}${row('연습', c.drill)}</dl></li>`).join('') : `<li class="fine"><b>${ex.none ? '측정된 동작이 없습니다' : '기준에서 벗어난 곳이 없습니다'}</b>${esc(ex.good || '지금 자세를 그대로 유지하세요.')}</li>`}</ul>
       ${ex.note ? `<p class="note" style="margin-top:8px">${esc(ex.note)}</p>` : ''}<p class="note" style="margin-top:8px">${NOTE}</p></section>`;
     return out;
   }
   /** 교수 답장 초안에 덧붙일 해설 (짧게: 고치는 법과 연습만) */
   function reply(ex) {
-    if (!ex || !ex.items || !ex.items.length) return ex && ex.good ? ' ' + ex.good : '';
+    if (!ex || !ex.items || !ex.items.length) return ex && ex.good && !ex.none ? ' ' + ex.good : '';
     return '\n\n' + ex.items.slice(0, 2).map((c, i) => `${i + 1}. ${c.l}: ${c.seen} ${c.fix}${c.drill ? ' 연습 방법: ' + c.drill : ''}`).join('\n');
   }
   return { explain, html, reply, KB, NOTE };
@@ -3023,7 +3475,7 @@ function whyPix(w, caps) {
 /** 심사위원용 맨 위: 장점 4가지를 사진·그림과 핵심 한 줄로 */
 function whyHtml() {
   return `<section class="sec why-sec" id="why"><h2>국가대표 연구실의 동작 분석을, 폰 한 대로</h2>
-    <p class="why-lead">${WHY_LAB}은 적외선 카메라 30여 대와 지면반력기로 국가대표 선수의 걸음걸이, 스쿼트, 역도 동작을 분석합니다. 동서대학교 스포츠레저학과는 같은 종류의 분석을 수업에서 쓸 수 있게 가볍게 옮겼습니다.</p>
+    <p class="why-lead">${WHY_LAB}은 적외선 카메라 30여 대와 지면반력기로 국가대표 선수의 걸음걸이, 스쿼트, 역도 동작을 분석합니다. 동서대학교 스포츠레저학과를 중심으로 한 네 학과 교수 팀은 같은 종류의 분석을 수업에서 쓸 수 있게 가볍게 옮겼습니다.</p>
     <div class="why-grid">${WHY.map((w) => `<article class="why">${whyPix(w, true)}<div class="why-txt"><h3>${w[5]}</h3><p>${w[6]}</p></div></article>`).join('')}</div>
     <div class="why-note"><h3>연구실을 대신하지는 않습니다</h3>
       <ul><li>무브코치가 읽는 것은 관절 각도와 시간입니다. 발이 땅을 미는 힘(지면반력)은 재지 못합니다.</li>
@@ -3105,6 +3557,15 @@ function voicesHtml() {
     <figure class="notes-photo"><img src="${FIELD_IMG.notes}" alt="학생들이 손으로 쓴 쪽지 열한 장을 모은 사진" loading="lazy"><figcaption>실제 쪽지입니다. 이름과 학번이 적힌 부분은 잘라 냈습니다.</figcaption></figure>
   </section>`;
 }
+// 만든 사람들. [이름, 소속, 맡은 일]
+const TEAM = [['최주현', '스포츠레저학과', '책임연구자'], ['김성겸', '운동처방학과', '팀원'], ['권경수', '게임학과', '팀원'], ['양동석', '생활스포츠지도학과', '팀원']];
+const TEAM_DEPTS = TEAM.map((t) => t[1]).join(', ');
+function teamHtml() {
+  return `<section class="sec" id="team"><h2>네 학과 교수가 함께 만들었습니다</h2>
+    <p class="why-lead">스포츠레저학과가 책임을 맡고, 운동처방학과, 게임학과, 생활스포츠지도학과 교수가 한 팀으로 참여했습니다. 네 사람이 회의하고 협의하며 방향을 정해 이 작품을 완성했습니다.</p>
+    <ul class="team">${TEAM.map((t) => `<li><small>${t[2]}</small><b>${t[0]} 교수</b><span>${t[1]}</span></li>`).join('')}</ul>
+  </section>`;
+}
 const ARCH_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12.5 6.5L18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function archHtml() {
   return `<section class="sec" id="arch"><h2>어떻게 만들었나: 외부 AI를 부르지 않는 구조</h2>
@@ -3134,7 +3595,7 @@ function archHtml() {
       <tr><th>자세 해설</th><td>규칙 기반. 미리 적어 둔 지도 내용을 측정값에 맞춰 보여 줍니다. LLM을 쓰지 않아 답이 늘 같고 지어내지 않습니다.</td></tr>
       <tr><th>수업 설정</th><td>서버 데이터베이스 없이 링크 안에 담습니다. 그래서 로그인이 없고, 현황판은 주소가 곧 열쇠입니다.</td></tr>
       <tr><th>교정 음성, 음악</th><td>브라우저에 들어 있는 음성 합성과 소리 합성. 음원 파일이 없습니다.</td></tr>
-      <tr><th>만든 방법</th><td>교수자가 수업에서 필요한 것을 말로 설명하고, 생성형 AI(Claude)와 대화하며 코드를 만들었습니다(바이브 코딩). 판정 엔진, 기록 서버, 화면 흐름을 170개가 넘는 자동 시험 항목으로 확인합니다.</td></tr>
+      <tr><th>만든 방법</th><td>네 학과 교수 팀이 회의로 방향을 정하고, 수업에서 필요한 것을 말로 설명하며 생성형 AI(Claude)와 대화해 코드를 만들었습니다(바이브 코딩). 판정 엔진, 기록 서버, 화면 흐름을 170개가 넘는 자동 시험 항목으로 확인합니다.</td></tr>
     </tbody></table>
     <div class="why-note"><h3>학교 안 서버로 옮기려면</h3>
       <ul><li>프로그램이 파일 하나라 학교 서버에 그대로 올릴 수 있습니다.</li>
@@ -3145,9 +3606,9 @@ function archHtml() {
 // [때, 제목, 설명 또는 목록, 상태]
 const STAGES = [
   ['2026. 11.', '기획과 신청', '"교수님의 모범 영상이 채점 기준이 된다"는 한 가지에 집중해 신청서를 냈습니다.', 'done'],
-  ['11. 27. ~ 12. 5.', '프로토타입', '연습, 시험, 게임, 교수 현황판, 자세 해설까지 만들고 자동 시험으로 확인했습니다.', 'done'],
+  ['11. 27. ~ 12. 7.', '프로토타입', '연습, 시험, 게임, 교수 현황판, 자세 해설, 준비된 동작 22가지까지 만들고 자동 시험으로 확인했습니다.', 'done'],
   ['12. 7.', '수업 실증', `스포츠레저학과 수업에서 학생 ${FIELD.n}명과 써 보고, 쪽지로 반응을 받았습니다.`, 'now'],
-  ['다음', '남은 과제', ['한국스포츠과학원의 연구 장비와 같은 동작을 나란히 재서 각도 오차를 확인합니다.', '학생이 적어 준 고칠 점을 반영합니다(한 사람만 따라가기, 내 영상 다시 보기).', '스쿼트 말고 다른 종목(양궁, 심폐소생술 등)을 모범 영상으로 확인하고, 스포츠 계열 다섯 학과에서 시범 수업을 합니다.', '한 학기 전후를 비교해 실제로 자세가 좋아지는지 확인합니다.', '기록 서버를 학교 안 서버로 옮깁니다.'], 'next'],
+  ['다음', '남은 과제', ['한국스포츠과학원의 연구 장비와 같은 동작을 나란히 재서 각도 오차를 확인합니다.', '학생이 적어 준 고칠 점을 반영합니다(한 사람만 따라가기, 내 영상 다시 보기).', '준비된 동작 22가지와 다른 종목(양궁 등)을 실제 영상으로 하나씩 확인하고, 스포츠 계열 다섯 학과에서 시범 수업을 합니다.', '한 학기 전후를 비교해 실제로 자세가 좋아지는지 확인합니다.', '기록 서버를 학교 안 서버로 옮깁니다.'], 'next'],
 ];
 function stageHtml() {
   return `<section class="sec" id="stage"><h2>지금 어디까지 왔나</h2>
@@ -3159,15 +3620,15 @@ const QA = [
   ['외부 AI를 쓰나요? 토큰이 드나요?', '쓰지 않습니다. 자세 인식 모델은 폰이나 PC 안에서 돌고, 자세 해설은 미리 적어 둔 지도 내용을 고르는 규칙 기반입니다. 대화형 AI를 부르는 곳이 없어 토큰 비용이 0입니다.'],
   ['학생 영상과 개인정보는 어디에 남나요?', '카메라 영상은 기기 안에서만 분석하고 저장하지 않습니다. 서버에는 이름, 학번, 점수 기록이 교수자 구글 계정의 스프레드시트에 남습니다. 시험에서 교수자가 영상 제출을 켠 경우에만 영상이 교수자의 구글 드라이브에 올라갑니다. 기록을 학교 안 서버로 옮기는 것이 다음 과제입니다.'],
   ['얼마나 정확한가요?', '카메라 한 대로 추정한 각도라 ±10° 안팎의 오차가 있습니다. 그래서 통과 기준에 여유를 두었고(모범 깊이의 85%), 성적에 반영할 때는 제출 영상으로 교수자가 다시 확인하게 했습니다. 연구 장비와 나란히 잰 비교 검증은 아직 하지 못했습니다.'],
-  ['스쿼트만 되나요?', '아닙니다. 팔, 다리, 몸통의 관절 각도로 나타낼 수 있는 동작이면 모범 영상만 올리면 됩니다. 다만 실제 영상과 실제 수업으로 끝까지 확인한 동작은 아직 스쿼트입니다. 푸시업, 런지, 플랭크, 가슴압박은 가상 수치로 시험했습니다.'],
-  ['코딩을 전공하지 않은 교수가 어떻게 만들었나요?', '스포츠레저학과 교수가 수업에서 필요한 것을 말로 설명하고, 생성형 AI와 대화하며 코드를 만들었습니다. 무엇을 재야 하고 학생에게 어떻게 돌려줘야 하는지는 실기 수업 경험에서 나왔습니다. 다른 학과 교수도 자기 수업의 도구를 같은 방법으로 만들 수 있다는 사례입니다.'],
+  ['스쿼트만 되나요?', '아닙니다. 팔, 다리, 몸통의 관절 각도로 나타낼 수 있는 동작이면 모범 영상만 올리면 됩니다. 영상이 없어도 고를 수 있게 버피, 데드리프트, 걸음걸이, 한 발 서기, 체조 자세, 심폐소생술 등 준비된 동작 22가지를 넣어 두었습니다. 다만 실제 영상과 실제 수업으로 끝까지 확인한 동작은 아직 스쿼트입니다. 나머지 준비된 동작은 일반적인 기준값으로 만들어 가상 수치로만 시험했습니다.'],
+  ['코딩을 전공하지 않은 교수가 어떻게 만들었나요?', '스포츠레저학과, 운동처방학과, 게임학과, 생활스포츠지도학과 교수 네 명이 회의하며 방향을 정했고, 수업에서 필요한 것을 말로 설명하며 생성형 AI와 대화해 코드를 만들었습니다. 무엇을 재야 하고 학생에게 어떻게 돌려줘야 하는지는 실기 수업 경험에서 나왔습니다. 다른 학과 교수도 자기 수업의 도구를 같은 방법으로 만들 수 있다는 사례입니다.'],
 ];
 function qaHtml() {
   return `<section class="sec" id="qa"><h2>물으실 만한 것</h2>
     <div class="qa">${QA.map((q, i) => `<details${i === 0 ? ' open' : ''}><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div>
   </section>`;
 }
-const JIDX = [['field', '수업 현장'], ['voices', '학생 반응'], ['why', '왜 필요한가'], ['arch', '어떻게 만들었나'], ['stage', '지금 단계'], ['qa', '물으실 만한 것'], ['try', '직접 해 보기']];
+const JIDX = [['field', '수업 현장'], ['voices', '학생 반응'], ['why', '왜 필요한가'], ['arch', '어떻게 만들었나'], ['team', '만든 사람들'], ['stage', '지금 단계'], ['qa', '물으실 만한 것'], ['try', '직접 해 보기']];
 function jidxHtml() { return `<nav class="jidx" aria-label="이 화면의 차례">${JIDX.map((x) => `<button type="button" data-jump="${x[0]}">${x[1]}</button>`).join('')}</nav>`; }
 
 /* ───────────────────────── 게임 대기실: 피트니스 센터 ───────────────────────── */
@@ -3642,8 +4103,9 @@ const Run = {
     if (cfg.mode === 'e') { const st = tryState(cfg.cid); if (st.rid || st.used >= cfg.tries) { toast(st.rid ? '이미 제출했습니다' : '촬영 허용 횟수를 모두 썼습니다'); return; } }
     this.exam = cfg.mode === 'e'; this.game = cfg.mode === 'g'; this.wantVideo = !this.file && !!cfg.video && (cfg.mode === 'a' || cfg.mode === 'e');
     this.room = this.game && Api.on && !this.file;                                                          // 여럿이 동시에 하는 게임
+    this.proc = !!d.proc && !this.game;                    // 절차 안내(심폐소생술 6단계)는 연습과 시험에서만. 게임은 가슴압박만 겨룬다
     this.watch = this.room && App.me.av === 't';                                                            // 교수자: 카메라 없이 대기실에서 지켜본다
-    this.handsEnd = !this.file && !(d.custom && (d.demo || []).some((p) => p[5][1] < p[0][1] || p[6][1] < p[0][1]));     // 손을 드는 동작이면 '손 들어 끝내기'를 끈다
+    this.handsEnd = !this.file && !d.noHands && !(d.demo || []).some((p) => p[5][1] < p[0][1] || p[6][1] < p[0][1]);     // 손을 드는 동작이면 '손 들어 끝내기'를 끈다
     ['run', 'vid', 'cam', 'hudBig', 'hudBigN', 'hudName', 'hudStep', 'hudCount', 'hudN', 'hudOf', 'hudSub', 'cue', 'bar', 'barFill', 'steps', 'runMsg', 'race', 'pip', 'pipImg', 'pipFig', 'combo', 'btnFlip', 'btnEnd', 'btnMusic'].forEach((id) => { this.el[id] = document.getElementById(id); });
     const E = this.el;
     history.pushState({ v: 'run' }, '', location.href);
@@ -3808,7 +4270,7 @@ const Run = {
     this.startRec();
     const cfg = App.cfg;
     if (cfg.mode === 'e' && !this.counted) { this.counted = true; const st = tryState(cfg.cid); st.used += 1; store.set('try_' + cfg.cid, st); }
-    if (d.proc) {
+    if (this.proc) {
       const E = this.el; E.steps.hidden = false; E.steps.innerHTML = d.steps.map(() => '<li></li>').join('');
       this.nextStep(t);
     } else { Voice.say('시작', true); this.startAi(t); }
@@ -3837,7 +4299,7 @@ const Run = {
   },
   endAi(t) {
     const d = App.cfg.def;
-    if (d.proc && this.stepI < d.steps.length - 1) { this.el.hudCount.hidden = true; this.nextStep(t); } else this.end('done');
+    if (this.proc && this.stepI < d.steps.length - 1) { this.el.hudCount.hidden = true; this.nextStep(t); } else this.end('done');
   },
 
   onEvent(e, t) {
@@ -3932,9 +4394,9 @@ const Run = {
     this.close();
     if (!had || !res) { Room.close(); if (history.state && history.state.v === 'run') history.back(); else viewJoin(); return; }
     if (this.file) res.src = 'file';
-    if (d.proc) res.steps = d.steps.map((s) => ({ k: s.key, n: s.name.replace('{n}', cfg.target), ai: s.ai ? 1 : 0 }));
+    if (this.proc) res.steps = d.steps.map((s) => ({ k: s.key, n: s.name.replace('{n}', cfg.target), ai: s.ai ? 1 : 0 }));
     Sound.fin(); Voice.say(this.exam ? '끝났습니다.' : '끝! 수고했습니다.', true);
-    const ok = d.proc ? (this.stepI >= d.steps.length && res.n >= cfg.target) : (this.game ? res.good >= cfg.target : res.n >= cfg.target);
+    const ok = this.proc ? (this.stepI >= d.steps.length && res.n >= cfg.target) : (this.game ? res.good >= cfg.target : res.n >= cfg.target);
     if (inRoom) {                                  // 게임: 모두 같은 시작 시각부터 잰 시간으로 겨룬다
       res.dur = Math.round((tEnd - this.roomT0) * 10) / 10;
       Room.me = { n: res.n, good: res.good, ready: 0, fin: ok ? res.dur : 0, round: Room.me.round }; Room.poll();
