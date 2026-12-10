@@ -213,10 +213,20 @@ h2{font-size:18px;font-weight:800;letter-spacing:-.01em}
 .plinks .acts{display:flex;gap:8px}
 .link.quiet-del{color:var(--muted);font-weight:400;font-size:14px}
 /* 심사위원용: 차례, 수업 현장, 학생 반응, 구조, 단계, 질문 */
-.jidx{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.jidx{display:flex;flex-wrap:wrap;gap:8px;margin:18px -12px 0;padding:10px 12px;position:sticky;top:0;z-index:12;background:rgba(243,243,243,.96);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:box-shadow .2s}
+.jidx.stuck{box-shadow:0 6px 14px -10px rgba(31,33,39,.45);border-bottom:1px solid var(--rule)}
+.jidx button.on{background:var(--coal);color:#fff}
+@media(max-width:620px){.jidx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.jidx::-webkit-scrollbar{display:none}.jidx button{flex:none}}
 .jidx button{min-height:40px;padding:0 15px;border:1.5px solid var(--coal);border-radius:999px;background:var(--paper);color:var(--ink);font-size:14.5px;font-weight:700}
 .jidx button:hover{background:var(--coal);color:#fff}
-.judge .sec{scroll-margin-top:12px}
+.judge .sec{scroll-margin-top:78px}
+@media(max-width:620px){.judge .sec{scroll-margin-top:70px}}
+/* 맨 위로 */
+.to-top{position:fixed;right:18px;bottom:22px;z-index:15;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border:0;border-radius:999px;background:var(--coal);color:#fff;font-size:15px;font-weight:800;box-shadow:0 6px 18px rgba(31,33,39,.28);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+.to-top.on{opacity:1;transform:none;pointer-events:auto}
+.to-top:hover{background:var(--brand)}
+.to-top svg{width:18px;height:18px}
+@media(prefers-reduced-motion:reduce){.to-top{transition:none}}
 .field-video{margin:16px 0 0;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/9}
 .field-video video,.field-video img{display:block;width:100%;height:100%;object-fit:cover}
 .field-facts{list-style:none;display:grid;gap:8px;margin:14px 0 0;padding:0}
@@ -287,6 +297,17 @@ h2{font-size:18px;font-weight:800;letter-spacing:-.01em}
 .qa summary::after{content:"";position:absolute;right:8px;top:19px;width:9px;height:9px;border-right:2px solid var(--brand);border-bottom:2px solid var(--brand);transform:rotate(45deg)}
 .qa details[open] summary::after{transform:rotate(-135deg);top:23px}
 .qa details p{padding:0 2px 16px;font-size:15px;line-height:1.68;color:var(--muted);max-width:46em}
+
+/* 다른 기기에서 내 수업 기록 불러오기 */
+.owner-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px}
+.owner-l .note{flex:1 1 280px}
+.oform{margin-top:22px;max-width:560px}
+.orow{display:flex;gap:8px}
+.orow .in{flex:1;min-width:0}
+.oday{margin:30px 0 8px;font-size:18px}
+.oitem{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rows button.row .go{flex:none;font-size:14px;font-weight:700;color:var(--brand)}
+.tools .check.mask{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 6px;font-size:14px;font-weight:700}
 
 /* 준비된 동작 고르기, 만든 사람들 */
 .pick-h{margin-top:22px;margin-bottom:8px;font-size:18px;font-weight:800;letter-spacing:-.02em}
@@ -1292,6 +1313,8 @@ const MC = (() => {
     scale: [fig({ hip: [46, 52], t: 80, hd: 84, th: 0, sh: 0, thL: -80, shL: -80, ua: 25, fa: 25 })],
     vsit: [side([27, 47], [32, 61], [45, 66], [57, 62], [48, 84], [64, 70.5], [80, 57])],
     bend: [fig({ an: [48, 94], sh: 4, th: -4, t: 115, hd: 100 })],
+    // 골프: 옆모습(공을 향해 오른쪽을 보고 선 사람). 어드레스 → 백스윙 꼭대기. 상체 숙임과 무릎 굽힘은 그대로
+    golf: [fig({ an: [46, 94], sh: -6, th: 16, t: 38, hd: 58, ua: 8, fa: 10, uaL: 6, faL: 8 }), fig({ an: [46, 94], sh: -6, th: 16, t: 36, hd: 56, ua: 50, fa: 95, uaL: 62, faL: 110 }), fig({ an: [46, 94], sh: -6, th: 16, t: 34, hd: 52, ua: 168, fa: 210, uaL: 182, faL: 230 })],
   });
   const LEG = ['sh', 'hip', 'kn', 'an'], ARM = ['sh', 'el', 'wr', 'hip'];
   // 첫 화면 그림에서 노란 각도로 보여 줄 관절 (시범 그림의 점 번호: 2 어깨, 4 팔꿈치, 6 손목, 8 엉덩이, 10 무릎, 12 발목)
@@ -1562,6 +1585,20 @@ const MC = (() => {
       setup: SIDE_STAND, points: ['엉덩이 관절부터 접기', '무릎은 곧게', '반동을 주지 않기'],
       need: LEG, demo: DEMO.bend,
     },
+    golf: {
+      id: 'golf', name: '골프 스윙 (백스윙)', kind: 'rep', target: 10, unit: '회', tile: 2,
+      pri: { j: 'shoulder', rest: 45, peak: 130 }, tempo: 1.4,
+      pre: [{ j: 'lean', min: 15 }],
+      checks: [{ key: 'spine', j: 'lean', at: 'any', min: 20, max: 55, cueLo: '숙인 상체 각도를 지키세요', cueHi: '상체를 너무 숙였습니다' },
+        { key: 'knee', j: 'knee', at: 'any', min: 135, max: 172, cueHi: '무릎을 살짝 굽힌 채 유지하세요', cueLo: '무릎을 너무 굽혔습니다' }],
+      cueDepth: '손이 어깨 위로 올라갈 때까지 백스윙하세요', cueLock: '어드레스 자세로 끝까지 돌아오세요',
+      labels: { depth: '백스윙 짧음', spine: '척추 각도 무너짐', knee: '무릎 굽힘 풀림', fast: '너무 빠름', lock: '덜 돌아옴' },
+      rule: '어드레스(상체 20~55° 숙임, 무릎 135~172°)를 지키며 팔이 130° 이상 올라가는 백스윙, 1회 1.4초 이상. 일반적인 예시 기준이며, 프로나 교수의 스윙 영상을 올리면 그 스윙이 기준이 됩니다',
+      setup: '폰을 허리 높이에 세우고 3m쯤 떨어져, 공을 향해 선 옆모습이 보이게 어드레스하세요. 클럽 없이 해도 됩니다.',
+      points: ['어드레스의 상체 숙임 그대로', '무릎 굽힘 유지', '손이 어깨 위까지 올라가는 백스윙'],
+      need: ARM.concat(['kn', 'an']), demo: DEMO.golf,
+    },
+
   });
   // 가슴압박과 심폐소생술 절차는 하나로 보여 준다: 연습·시험은 6단계 절차, 게임은 가슴압박만 겨룬다. (compress 는 예전 링크가 열리도록 남겨 둔다)
   Object.assign(MOTIONS.cpr, { name: '심폐소생술', rule: '연습과 시험: 반응 확인부터 AED까지 6단계를 안내하고, 가슴압박(분당 100~120회, 팔꿈치 폄)은 AI가 잽니다. 게임: 가슴압박만 겨룹니다' });
@@ -1596,7 +1633,7 @@ const MC = (() => {
 /* QR 코드 생성: qrcode-generator 2.0.4 (c) 2009 Kazuhiko Arase, MIT License — https://github.com/kazuhikoarase/qrcode-generator */
 var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
 /* ───────────────────────── 앱 공통 ───────────────────────── */
-const VERSION = '2026.12.08';
+const VERSION = '2026.12.10';
 // 설정은 같은 폴더의 config.js 에서 바꾼다 (없어도 동작한다)
 const CONFIG = Object.assign({
   SERVER_URL: '',          // 구글 Apps Script 웹 앱 주소 (기록 서버). 비어 있으면 결과가 폰에만 남는다
@@ -2083,7 +2120,7 @@ const Proj = {
   },
 };
 function openProject(id) { history.pushState({ v: 'project', pid: id }, '', baseUrl() + '?v=project&p=' + encodeURIComponent(id)); viewProject(); }
-const NEW_EXAMPLES = ['스쿼트', '팔굽혀펴기', '윗몸일으키기', '런지', '플랭크', '심폐소생술', '양궁 자세', '농구 슛'];
+const NEW_EXAMPLES = ['스쿼트', '팔굽혀펴기', '골프 스윙', '윗몸일으키기', '런지', '플랭크', '심폐소생술', '양궁 자세', '농구 슛'];
 const HERO_MOTIONS = ['squat', 'pushup', 'lunge', 'deadlift', 'jack', 'situp', 'burpee', 'curl'];
 /** 첫 화면의 그림: 한 동작만 되는 것처럼 보이지 않게 여러 동작을 차례로 보여 준다 */
 const ARC_KO = { 10: '무릎', 8: '엉덩이 관절', 4: '팔꿈치', 2: '어깨' };      // 노란 각도의 꼭짓점(시범 그림의 점 번호) → 관절 이름
@@ -2132,7 +2169,7 @@ function viewHome() {
     <div class="hero-figbox"><canvas id="heroFig" width="300" height="300" aria-hidden="true"></canvas><p class="hero-tag">지금 보이는 동작: <b id="heroTag">스쿼트</b></p><p class="hero-what" id="heroWhat"></p></div>
     <div>
       <h1>교수님의 모범 영상이<br>채점 기준이 됩니다</h1>
-      <p>스쿼트든 팔굽혀펴기든 양궁 자세든, 가르칠 동작마다 프로젝트를 만들고 모범 영상을 올리세요. 영상이 없으면 준비된 동작 ${BUILTIN.length}가지에서 골라도 됩니다. 학생이 링크를 열고 따라 하면, 모범과 맞는 동작만 횟수로 인정하고 다른 곳은 그 자리에서 말로 알려 줍니다.</p>
+      <p>스쿼트든 골프 스윙이든 양궁 자세든, 가르칠 동작마다 프로젝트를 만들고 모범 영상을 올리세요. 영상이 없으면 준비된 동작 ${BUILTIN.length}가지에서 골라도 됩니다. 학생이 링크를 열고 따라 하면, 모범과 맞는 동작만 횟수로 인정하고 다른 곳은 그 자리에서 말로 알려 줍니다.</p>
       <ol class="hero-steps" aria-label="프로젝트를 만드는 순서"><li>동작 이름</li><li>모범 정하기</li><li>링크 보내기</li></ol>
       <p class="hint"><a href="./?v=judge" class="hero-proof" data-go="judge" data-at="field">${FIELD.date} 수업에서 썼습니다. 영상 보기</a></p>
     </div>
@@ -2145,6 +2182,7 @@ function viewHome() {
       : `<div class="empty-proj"><p><b>아직 만든 프로젝트가 없습니다.</b> 가르칠 동작 하나가 프로젝트 하나입니다. 모범 영상을 올리거나 준비된 동작 ${BUILTIN.length}가지에서 고르면, 그 동작으로 연습, 시험, 게임 링크를 몇 개든 만듭니다.</p>
         <div class="chips">${NEW_EXAMPLES.map((n) => `<button class="chip" type="button" data-ex="${n}">${n}</button>`).join('')}</div>
         <div class="btns" style="margin-top:14px"><button class="btn main" type="button" id="pNew">프로젝트 만들기</button></div></div>`}
+      <div class="owner-l"><button class="btn small" type="button" id="hOwner">다른 기기에서 만든 수업 기록 불러오기</button><span class="note">교수 비밀번호를 넣으면 구글 시트에 쌓인 모든 수업의 현황판을 이 기기에서 엽니다. 강의실이나 심사장 PC에서 쓰세요.</span></div>
     </section>
     <section class="sec"><h2>방식은 세 가지</h2>
       <div class="mcards">${MODE_CARDS.map((c) => `<button class="mcard" type="button" data-start="${c.m}"><span class="ico">${MODE_ICON[c.m]()}</span><b>${c.name}</b><span>${c.desc}</span></button>`).join('')}</div>
@@ -2157,7 +2195,7 @@ function viewHome() {
     </section>
     <p class="foot"><span class="dot ${Api.on ? '' : 'off'}" id="srvDot"></span><span id="srvMsg">${Api.on ? '기록 서버를 확인하는 중…' : '기록 서버가 아직 연결되지 않았습니다. 교정과 횟수 세기는 그대로 되지만 결과는 학생 폰에만 남습니다. (연결 방법은 README)'}</span></p>
   </div>`, { nav: true, page: 'home' });
-  $$('[data-go]').forEach((g) => { g.onclick = (e) => { e.preventDefault(); nav(g.dataset.go); const el = g.dataset.at && document.getElementById(g.dataset.at); if (el) el.scrollIntoView(); }; });
+  $$('[data-go]').forEach((g) => { g.onclick = (e) => { e.preventDefault(); nav(g.dataset.go); const el = g.dataset.at && document.getElementById(g.dataset.at); if (el) jumpTo(el, false); }; });
   if (Api.on) {                                  // 주소만 넣어 두고 배포 설정이 틀린 경우를 바로 알 수 있게 실제로 불러 본다
     Api.call({ a: 'ping' }, 15000).then((r) => !!(r && r.ok), () => false).then((ok) => {
       const d = $('#srvDot'), m = $('#srvMsg'); if (!d || !m) return;
@@ -2169,6 +2207,7 @@ function viewHome() {
   $$('[data-pfig]').forEach((cv) => { const p = Proj.get(cv.dataset.pfig), d = p && Proj.def(p); if (d && d.demo && d.demo.length) Fig.draw(cv, d.demo[d.tile == null ? d.demo.length - 1 : d.tile], Object.assign({ size: 96 }, INK_FIG)); });
   const fresh = (name, mode) => { Make.pid = null; Make.pname = name || ''; if (mode) Make.mode = mode; nav('new'); };
   $('#pNew').onclick = () => fresh('');
+  $('#hOwner').onclick = () => nav('owner');
   $('#hPreset').onclick = () => { Make.pid = null; Make.pname = ''; nav('preset'); };
   $$('[data-start]').forEach((b) => { b.onclick = () => fresh('', b.dataset.start); });
   $$('[data-ex]').forEach((b) => { b.onclick = () => fresh(b.dataset.ex); });
@@ -2335,6 +2374,7 @@ const PRESET_CATS = [
   ['몸통', ['plank', 'situp', 'legraise']],
   ['전신·유산소', ['burpee', 'jack', 'gait', 'knees']],
   ['균형·체조·유연성', ['balance', 'scale', 'vsit', 'bend']],
+  ['종목 기술', ['golf']],
   ['응급처치', ['cpr']],
 ];
 const BUILTIN = PRESET_CATS.reduce((a, c) => a.concat(c[1]), []);
@@ -2554,16 +2594,16 @@ const PROS = [
   ['교수자의 채점 시간을 줄임', '현황판에서 점수가 낮은 학생이 위에 보이고, 반에서 가장 흔한 실수가 요약됩니다. 답장 초안이 기록에서 만들어지고, 엑셀용 파일로 내려받습니다.'],
   ['AI 판정과 사람의 확인을 함께', '시험에서는 학생 영상을 함께 받아, 교수자가 AI 점수를 영상으로 다시 확인합니다.'],
   ['연습과 시험을 분명히 나눔', '시험에서는 찍는 동안 교정과 효과음, 점수가 나오지 않습니다. 정해진 기회(기본 2번) 안에서 찍고 그중 하나를 골라 학번당 한 번만 제출합니다. 점수와 해설은 교수자 현황판에만 보입니다. 시험 링크를 만들 때 같은 동작의 연습용 링크가 함께 만들어집니다.'],
-  ['다른 학과로 넓히기 쉬움', '관절 각도로 나타낼 수 있는 동작이면 추가 개발 없이 모범 영상만 올리면 됩니다. 영상이 없어도 준비된 동작 22가지에서 골라 바로 시작할 수 있습니다. 학과별 예시는 활용 분야 화면에 정리했습니다.'],
+  ['다른 학과로 넓히기 쉬움', '관절 각도로 나타낼 수 있는 동작이면 추가 개발 없이 모범 영상만 올리면 됩니다. 영상이 없어도 준비된 동작 23가지(골프 스윙 포함)에서 골라 바로 시작할 수 있습니다. 학과별 예시는 활용 분야 화면에 정리했습니다.'],
   ['기기 사정에 맞춰 동작', '그래픽 가속이 안 되는 폰은 자동으로 일반 방식으로 바꾸고, 모델은 한 번 받으면 기기에 저장합니다. 카메라가 없는 PC에서도 찍어 둔 영상으로 채점 과정을 볼 수 있습니다.'],
   ['관리가 단순함', '프로그램 전체가 파일 하나이고, 판정 엔진과 기록 서버, 화면 흐름을 자동 시험으로 확인합니다. 다음 담당자를 위한 인수인계 문서를 함께 둡니다.'],
 ];
 const LIMITS = [
   ['카메라 한 대로 추정한 각도입니다', '±10° 안팎의 오차가 있어 정밀 측정이나 의학적 평가에는 쓰지 않습니다.', '통과 기준에 여유를 두었고(모범 깊이의 85%, 자세 차이 25°), 성적에 반영할 때는 제출 영상으로 다시 확인합니다.'],
   ['한 사람의 온몸이 보여야 합니다', '여럿이 찍히면 한 사람만 읽고, 몸이 가려지거나 역광이면 인식이 떨어집니다.', '시작 전에 온몸이 1초 동안 보여야 다음으로 넘어갑니다.'],
-  ['해설은 정해진 내용 안에서만 나옵니다', '자세 해설은 준비된 동작 22가지에 대해 미리 적어 둔 글입니다. 올린 모범 동작에는 관절 종류에 따른 일반 설명만 붙고, 학생 개인의 체형이나 병력은 반영하지 못합니다.', '교수자가 현황판에서 해설을 바탕으로 한 답장 초안을 고쳐 써서 보냅니다.'],
+  ['해설은 정해진 내용 안에서만 나옵니다', '자세 해설은 준비된 동작 23가지에 대해 미리 적어 둔 글입니다. 올린 모범 동작에는 관절 종류에 따른 일반 설명만 붙고, 학생 개인의 체형이나 병력은 반영하지 못합니다.', '교수자가 현황판에서 해설을 바탕으로 한 답장 초안을 고쳐 써서 보냅니다.'],
   ['관절 각도로 나타낼 수 있는 동작만 봅니다', '손가락 모양, 표정, 공이나 라켓 같은 도구, 힘의 세기, 호흡은 보지 못합니다.', '심폐소생술처럼 AI가 못 보는 단계는 교수자가 현황판에서 직접 체크합니다.'],
-  ['실제 영상으로 끝까지 확인한 동작은 아직 스쿼트입니다', '준비된 동작 22가지 가운데 스쿼트를 뺀 나머지(버피, 데드리프트, 걸음걸이, 균형 등)는 일반적인 기준값으로 만들어 가상 수치로만 시험했습니다. 누운 자세와 빠른 동작은 인식이 덜 정확할 수 있고, 종목 기술은 모범 영상을 올려 확인해야 합니다.', '영상을 올리면 읽은 결과(기준 관절, 각도, 반복 수)를 먼저 보여 주어, 기준이 맞는지 교수자가 확인한 뒤 씁니다.'],
+  ['실제 영상으로 끝까지 확인한 동작은 아직 스쿼트입니다', '준비된 동작 23가지 가운데 스쿼트를 뺀 나머지(버피, 데드리프트, 걸음걸이, 균형, 골프 스윙 등)는 일반적인 기준값으로 만들어 가상 수치로만 시험했습니다. 누운 자세와 빠른 동작은 인식이 덜 정확할 수 있고, 종목 기술은 모범 영상을 올려 확인해야 합니다.', '영상을 올리면 읽은 결과(기준 관절, 각도, 반복 수)를 먼저 보여 주어, 기준이 맞는지 교수자가 확인한 뒤 씁니다.'],
   ['본인 확인 수단이 없습니다', '이름과 학번을 직접 적는 방식이라 대신 해 주는 것을 막지 못합니다.', '시험에서는 영상을 함께 받아 교수자가 확인합니다.'],
   ['기기와 브라우저의 영향을 받습니다', '첫 실행 때 10~17MB를 내려받고, 오래된 폰은 빠른 동작을 놓칠 수 있습니다. 카카오톡 안에서 열면 카메라가 막히는 경우가 있습니다.', '수업 전에 와이파이에서 한 번 열어 두고, 카메라가 안 켜지면 크롬이나 사파리로 열도록 공지문에 안내합니다.'],
   ['무료 서버의 한도 안에서 동작합니다', '수십 명이 같은 순간에 제출하면 일부가 늦어질 수 있습니다. 실제 한도는 수업 규모로 시험해 봐야 합니다.', '학생 화면이 세 번까지 다시 보내고, 게임 방은 2~6명 단위로 쓰기를 권합니다.'],
@@ -2611,7 +2651,10 @@ function viewJudge() {
   </div>`, { nav: true, page: 'judge', title: '심사위원용 안내' });
   $('#jUp').onclick = () => { Make.pname = ''; pickDemo(); };
   $('#jUses').onclick = () => nav('uses'); $('#jGuide').onclick = () => nav('guide');
-  $$('[data-jump]').forEach((b) => { b.onclick = () => { const el = document.getElementById(b.dataset.jump); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }; });
+  jidxWatch();
+  $$('[data-jump]').forEach((b) => { b.onclick = () => {
+    const el = document.getElementById(b.dataset.jump); if (el) jumpTo(el, true);
+  }; });
   fieldMount();
   loadSamples().then((list) => {
     const box = $('#jSamples'); if (!box) return;
@@ -2712,7 +2755,8 @@ const ART = (() => {
 const DEPTS = [
   ['leisure', '스포츠레저학과', '수상·레저 종목의 기본 자세와 안전 교육', [
     ['수영 지상 훈련', '스트림라인 자세로 버티는 시간, 팔 젓기 동작을 모범 영상대로 반복합니다.'],
-    ['레저 종목 기본기', '서핑 일어서기, 패들 젓기, 골프 준비 자세처럼 물에 들어가기 전에 익히는 동작.'],
+    ['레저 종목 기본기', '서핑 일어서기, 패들 젓기처럼 물에 들어가기 전에 익히는 동작.'],
+    ['골프 스윙', '교수나 프로의 스윙을 모범 영상으로 올리면 그 스윙이 기준이 됩니다. 영상이 없으면 준비된 동작의 골프 스윙(백스윙)으로 어드레스 자세 유지와 백스윙 크기를 봅니다.'],
     ['수상 안전과 응급처치', '심폐소생술의 절차 안내와 가슴압박의 속도·팔 자세. 준비된 동작으로 들어 있습니다.']]],
   ['pe', '체육학과', '종목 실기의 기본기 연습과 실기 시험', [
     ['종목 기본기', '농구 슛 자세, 배구 받기 자세를 교수자 시범 영상 기준으로 연습합니다. 체조 수평 균형과 V자 앉기는 준비된 동작으로 들어 있습니다.'],
@@ -2760,7 +2804,14 @@ function viewUses() {
 }
 
 // 주소로도 바로 열 수 있는 화면들: …/?v=judge (심사위원용 안내), ?v=guide (사용법), ?v=uses (활용 분야), ?v=preset (준비된 동작), ?v=new (프로젝트 만들기), ?v=project&p=… (프로젝트)
-const PAGES = { preset: viewPreset, judge: viewJudge, guide: viewGuide, uses: viewUses, new: viewNew, project: viewProject };
+const PAGES = { preset: viewPreset, judge: viewJudge, guide: viewGuide, uses: viewUses, new: viewNew, project: viewProject, owner: viewOwner };
+/** 그 구역으로 간다. 늦게 불려 오는 그림·영상 때문에 자리가 밀리면 잠시 뒤 다시 맞춘다 */
+function jumpTo(el, smooth) {
+  const beh = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto';
+  const go = () => el.scrollIntoView({ behavior: beh, block: 'start' });
+  const fix = () => { if (!el.isConnected) return; const want = parseFloat(getComputedStyle(el).scrollMarginTop) || 0; if (Math.abs(el.getBoundingClientRect().top - want) > 24) go(); };
+  go(); (smooth ? [900, 1900] : [60, 250, 800, 1600]).forEach((ms) => setTimeout(fix, ms));
+}
 function nav(v) {
   if (PAGES[v]) { history.pushState({ v }, '', baseUrl() + '?v=' + v); PAGES[v](); }
   else if (v === 'make') { history.pushState({ v: 'make' }, '', baseUrl()); viewMake(); }
@@ -3272,6 +3323,20 @@ const Coach = (() => {
       knee: ['무릎이 굽으면 다리의 무게가 몸 가까이 와서 난도가 낮아지고 선이 흐트러집니다.', '허벅지 앞쪽에 힘을 주어 무릎과 발끝을 폅니다.', ''],
       lean: ['상체가 너무 서거나 누우면 엉덩이로 균형을 잡는 자세가 되지 않습니다.', '상체를 뒤로 30~40° 기울이고 그만큼 다리를 들어 균형점을 찾습니다.', ''],
     },
+    golf: {
+      mus: '어깨 둘레 근육(회전근개, 삼각근), 몸통을 돌리는 옆구리 근육(복사근), 자세를 버티는 엉덩이와 허벅지 근육.',
+      good: '어드레스의 상체 숙임과 무릎 굽힘을 지킨 채 백스윙을 끝까지 했습니다. 다음 단계로는 클럽을 들고 같은 자세를 유지해 보세요.',
+      depth: ['백스윙이 짧으면 클럽이 움직일 거리가 줄어 다운스윙에서 힘을 모으기 어렵습니다.',
+        '어깨를 돌리면서 손이 뒤쪽 어깨 높이를 넘을 때까지 팔을 들어 올립니다. 왼팔(오른손잡이 기준)은 길게 뻗은 느낌을 유지합니다.',
+        '클럽 없이 두 손을 모으고 거울 옆에 서서, 손이 어깨 위로 올라가는 백스윙을 천천히 10회 합니다.'],
+      spine: ['백스윙 중 상체가 일어서거나 더 숙여지면(척추 각도가 바뀌면) 공을 치는 높이가 달라져 정확하게 맞히기 어렵습니다.',
+        '어드레스 때 엉덩이 관절에서 숙인 상체 각도를 그대로 둔 채, 그 자리에서 몸통만 돌립니다.',
+        '엉덩이를 벽에 살짝 대고 어드레스한 뒤, 엉덩이가 벽에서 떨어지지 않게 백스윙하는 연습을 합니다.'],
+      knee: ['무릎을 쭉 펴면 하체가 흔들려 회전의 축이 무너지고, 너무 굽히면 상체가 내려앉습니다.',
+        '양 무릎을 살짝 굽힌 어드레스 높이를 백스윙 끝까지 유지합니다. 특히 뒤쪽 무릎이 펴지지 않게 버팁니다.',
+        '무릎 사이에 공이나 쿠션을 끼우고, 떨어뜨리지 않게 하프 스윙을 10회 합니다.'],
+      note: '몸통이 얼마나 돌았는지, 클럽 면과 궤도는 이 프로그램이 재지 못합니다. 옆모습의 관절 각도(팔 들기, 상체 숙임, 무릎 굽힘)만 봅니다. 수업에서는 교수나 프로의 스윙 영상을 모범으로 올려 쓰는 것이 더 정확합니다.',
+    },
     bend: {
       mus: '허벅지 뒤쪽(햄스트링), 엉덩이, 허리 근육의 유연성을 봅니다.',
       good: '무릎을 편 채 목표 시간 동안 자세를 유지했습니다. 손끝이 닿는 자리를 기록해 두고 비교해 보세요.',
@@ -3606,9 +3671,9 @@ function archHtml() {
 // [때, 제목, 설명 또는 목록, 상태]
 const STAGES = [
   ['2026. 11.', '기획과 신청', '"교수님의 모범 영상이 채점 기준이 된다"는 한 가지에 집중해 신청서를 냈습니다.', 'done'],
-  ['11. 27. ~ 12. 7.', '프로토타입', '연습, 시험, 게임, 교수 현황판, 자세 해설, 준비된 동작 22가지까지 만들고 자동 시험으로 확인했습니다.', 'done'],
+  ['11. 27. ~ 12. 7.', '프로토타입', '연습, 시험, 게임, 교수 현황판, 자세 해설, 준비된 동작 23가지까지 만들고 자동 시험으로 확인했습니다.', 'done'],
   ['12. 7.', '수업 실증', `스포츠레저학과 수업에서 학생 ${FIELD.n}명과 써 보고, 쪽지로 반응을 받았습니다.`, 'now'],
-  ['다음', '남은 과제', ['한국스포츠과학원의 연구 장비와 같은 동작을 나란히 재서 각도 오차를 확인합니다.', '학생이 적어 준 고칠 점을 반영합니다(한 사람만 따라가기, 내 영상 다시 보기).', '준비된 동작 22가지와 다른 종목(양궁 등)을 실제 영상으로 하나씩 확인하고, 스포츠 계열 다섯 학과에서 시범 수업을 합니다.', '한 학기 전후를 비교해 실제로 자세가 좋아지는지 확인합니다.', '기록 서버를 학교 안 서버로 옮깁니다.'], 'next'],
+  ['다음', '남은 과제', ['한국스포츠과학원의 연구 장비와 같은 동작을 나란히 재서 각도 오차를 확인합니다.', '학생이 적어 준 고칠 점을 반영합니다(한 사람만 따라가기, 내 영상 다시 보기).', '준비된 동작 23가지와 다른 종목(양궁 등)을 실제 영상으로 하나씩 확인하고, 스포츠 계열 다섯 학과에서 시범 수업을 합니다.', '한 학기 전후를 비교해 실제로 자세가 좋아지는지 확인합니다.', '기록 서버를 학교 안 서버로 옮깁니다.'], 'next'],
 ];
 function stageHtml() {
   return `<section class="sec" id="stage"><h2>지금 어디까지 왔나</h2>
@@ -3620,7 +3685,7 @@ const QA = [
   ['외부 AI를 쓰나요? 토큰이 드나요?', '쓰지 않습니다. 자세 인식 모델은 폰이나 PC 안에서 돌고, 자세 해설은 미리 적어 둔 지도 내용을 고르는 규칙 기반입니다. 대화형 AI를 부르는 곳이 없어 토큰 비용이 0입니다.'],
   ['학생 영상과 개인정보는 어디에 남나요?', '카메라 영상은 기기 안에서만 분석하고 저장하지 않습니다. 서버에는 이름, 학번, 점수 기록이 교수자 구글 계정의 스프레드시트에 남습니다. 시험에서 교수자가 영상 제출을 켠 경우에만 영상이 교수자의 구글 드라이브에 올라갑니다. 기록을 학교 안 서버로 옮기는 것이 다음 과제입니다.'],
   ['얼마나 정확한가요?', '카메라 한 대로 추정한 각도라 ±10° 안팎의 오차가 있습니다. 그래서 통과 기준에 여유를 두었고(모범 깊이의 85%), 성적에 반영할 때는 제출 영상으로 교수자가 다시 확인하게 했습니다. 연구 장비와 나란히 잰 비교 검증은 아직 하지 못했습니다.'],
-  ['스쿼트만 되나요?', '아닙니다. 팔, 다리, 몸통의 관절 각도로 나타낼 수 있는 동작이면 모범 영상만 올리면 됩니다. 영상이 없어도 고를 수 있게 버피, 데드리프트, 걸음걸이, 한 발 서기, 체조 자세, 심폐소생술 등 준비된 동작 22가지를 넣어 두었습니다. 다만 실제 영상과 실제 수업으로 끝까지 확인한 동작은 아직 스쿼트입니다. 나머지 준비된 동작은 일반적인 기준값으로 만들어 가상 수치로만 시험했습니다.'],
+  ['스쿼트만 되나요?', '아닙니다. 팔, 다리, 몸통의 관절 각도로 나타낼 수 있는 동작이면 모범 영상만 올리면 됩니다. 영상이 없어도 고를 수 있게 버피, 데드리프트, 걸음걸이, 한 발 서기, 체조 자세, 골프 스윙, 심폐소생술 등 준비된 동작 23가지를 넣어 두었습니다. 다만 실제 영상과 실제 수업으로 끝까지 확인한 동작은 아직 스쿼트입니다. 나머지 준비된 동작은 일반적인 기준값으로 만들어 가상 수치로만 시험했습니다.'],
   ['코딩을 전공하지 않은 교수가 어떻게 만들었나요?', '스포츠레저학과, 운동처방학과, 게임학과, 생활스포츠지도학과 교수 네 명이 회의하며 방향을 정했고, 수업에서 필요한 것을 말로 설명하며 생성형 AI와 대화해 코드를 만들었습니다. 무엇을 재야 하고 학생에게 어떻게 돌려줘야 하는지는 실기 수업 경험에서 나왔습니다. 다른 학과 교수도 자기 수업의 도구를 같은 방법으로 만들 수 있다는 사례입니다.'],
 ];
 function qaHtml() {
@@ -3629,6 +3694,25 @@ function qaHtml() {
   </section>`;
 }
 const JIDX = [['field', '수업 현장'], ['voices', '학생 반응'], ['why', '왜 필요한가'], ['arch', '어떻게 만들었나'], ['team', '만든 사람들'], ['stage', '지금 단계'], ['qa', '물으실 만한 것'], ['try', '직접 해 보기']];
+/** 차례 띠: 화면 위에 붙어 따라오고, 지금 보고 있는 구역의 단추를 칠한다 */
+function jidxWatch() {
+  const bar = $('.jidx'); if (!bar || !('IntersectionObserver' in window)) return;
+  const btns = $$('[data-jump]', bar), secs = btns.map((b) => document.getElementById(b.dataset.jump)).filter(Boolean);
+  if (!secs.length) return;
+  const mark = (id) => btns.forEach((b) => { const on = b.dataset.jump === id; if (on === b.classList.contains('on')) return; b.classList.toggle('on', on); if (on && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: b.offsetLeft - 12, behavior: 'smooth' }); });
+  let busy = false;
+  const upd = () => {                                       // 띠 바로 아래를 지나간 마지막 구역이 지금 보고 있는 구역
+    busy = false; const line = bar.getBoundingClientRect().bottom + 40; let cur = '';
+    secs.forEach((s) => { if (s.getBoundingClientRect().top <= line) cur = s.id; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1].id;
+    mark(cur);
+  };
+  const onScroll = () => { if (!busy) { busy = true; requestAnimationFrame(upd); } };
+  window.addEventListener('scroll', onScroll, { passive: true }); upd();
+  const pin = new IntersectionObserver(([e]) => bar.classList.toggle('stuck', e.intersectionRatio < 1 && e.boundingClientRect.top <= 0), { threshold: [1] });
+  const probe = document.createElement('div'); probe.style.height = '1px'; bar.before(probe); pin.observe(probe);
+  App.stops.push(() => { window.removeEventListener('scroll', onScroll); pin.disconnect(); });
+}
 function jidxHtml() { return `<nav class="jidx" aria-label="이 화면의 차례">${JIDX.map((x) => `<button type="button" data-jump="${x[0]}">${x[1]}</button>`).join('')}</nav>`; }
 
 /* ───────────────────────── 게임 대기실: 피트니스 센터 ───────────────────────── */
@@ -4575,25 +4659,34 @@ function rankRows(rows, kind) {
 }
 
 /* ───────────────────────── 교수 현황판 ───────────────────────── */
-const Dash = { rows: [], timer: 0, loading: false, sheet: null };
+const Dash = { rows: [], timer: 0, loading: false, sheet: null, mask: false };
+// 이름 가리기: 심사위원이나 다른 사람에게 화면을 보여 줄 때 학생 이름과 학번을 가린다 (김○○, 2026****)
+const mName = (n) => { n = String(n == null ? '' : n); if (!Dash.mask || !n) return n; const a = Array.from(n); return a[0] + '○'.repeat(Math.max(1, a.length - 1)); };
+const mSid = (s) => { s = String(s == null ? '' : s); if (!Dash.mask || !s) return s; return s.length > 4 ? s.slice(0, 4) + '*'.repeat(s.length - 4) : '****'; };
+// 교수 비밀번호로 연 현황판이면 비밀번호와 수업코드로, 아니면 현황판 열쇠로 서버에 묻는다
+const authOf = () => (App.owner ? { pw: App.owner.pw, cid: App.owner.cid } : { k: App.key });
 const parseD = (row) => { if (row._d) return row._d; try { row._d = JSON.parse(row.d || '{}') || {}; } catch (e) { row._d = {}; } return row._d; };
 const stuKey = (r) => (r.sid ? 's:' + r.sid : 'n:' + r.name);
 
 async function viewDash() {
-  const cfg = App.cfg, d = cfg.def, link = baseUrl() + '?c=' + cfg.raw, tlink = link + '&k=' + App.key;
+  const cfg = App.cfg, d = cfg.def, own = !!App.owner, link = cfg.raw ? baseUrl() + '?c=' + cfg.raw : '', tlink = link ? link + '&k=' + App.key : '';
   let keyOk = true;
-  try { keyOk = (await cidOf(App.key)) === cfg.cid; } catch (e) { keyOk = false; }
+  if (!own) { try { keyOk = (await cidOf(App.key)) === cfg.cid; } catch (e) { keyOk = false; } }
+  try { const v = sessionStorage.getItem('mc2_mask'); Dash.mask = v == null ? own : v === '1'; } catch (e) { Dash.mask = own; }
   show(`<div class="wrap wide view">
+    ${own ? '<p class="crumb"><a href="./?v=owner" id="dBack">내 수업 기록</a><span>현황판</span></p>' : ''}
     <h1>${esc(cfg.title)}</h1>
-    <p class="lead">${esc(d.name)} ${esc(targetText(d, cfg.target))}, ${MODES[cfg.mode].name}. 교수용 현황판</p>
+    <p class="lead">${esc(d.name)}${cfg.target ? ' ' + esc(targetText(d, cfg.target)) : ''}, ${MODES[cfg.mode].name}. 교수용 현황판${own ? ' (교수 비밀번호로 연 기록)' : ''}</p>
     ${!keyOk ? '<div class="empty" style="margin-top:20px"><b>현황판 주소가 올바르지 않습니다</b>링크를 만들 때 받은 현황판 주소 전체를 다시 붙여 넣어 주세요.</div>' : !Api.on ? `<div class="empty" style="margin-top:20px"><b>기록 서버가 아직 연결되지 않았습니다</b>README의 "구글 시트 연결"을 마치면 학생이 낸 결과가 여기에 모입니다. 그전에도 학생 화면의 교정과 횟수 세기는 그대로 됩니다.</div>
       <div class="btns" style="margin-top:14px"><button class="btn" id="dLink" type="button">학생용 링크와 QR 보기</button></div>` : `
     <div class="sum" id="dSum"></div>
-    <div class="tools">${cfg.mode === 'g' ? `<a class="btn small main" id="dRoom" href="${esc(tlink)}&j=1">교수자로 대기실 들어가기</a>` : ''}<button class="btn small" id="dLink" type="button">학생용 링크와 QR</button><button class="btn small" id="dCsv" type="button">엑셀용 파일 받기</button><span class="sp"></span><span class="note" id="dStat">불러오는 중…</span><button class="btn small quiet" id="dRef" type="button">새로 고침</button></div>
+    <div class="tools">${cfg.mode === 'g' && tlink ? `<a class="btn small main" id="dRoom" href="${esc(tlink)}&j=1">교수자로 대기실 들어가기</a>` : ''}${link ? '<button class="btn small" id="dLink" type="button">학생용 링크와 QR</button>' : ''}<button class="btn small" id="dCsv" type="button">엑셀용 파일 받기</button><label class="check mask"><input type="checkbox" id="dMask" ${Dash.mask ? 'checked' : ''}><span>이름 가리기</span></label><span class="sp"></span><span class="note" id="dStat">불러오는 중…</span><button class="btn small quiet" id="dRef" type="button">새로 고침</button></div>
     <div id="dBody"></div>`}
   </div>`, { where: '교수용', title: cfg.title });
   const lk = $('#dLink'); if (lk) lk.onclick = () => { history.pushState({ v: 'share', link, tlink }, '', location.href); viewShare(link, tlink); };
+  const bk = $('#dBack'); if (bk) bk.onclick = (e) => { e.preventDefault(); nav('owner'); };
   if (!keyOk || !Api.on) return;
+  $('#dMask').onchange = (e) => { Dash.mask = e.target.checked; try { sessionStorage.setItem('mc2_mask', Dash.mask ? '1' : '0'); } catch (err) { /* 무시 */ } dashDraw(); };
   $('#dRef').onclick = () => dashLoad(true);
   $('#dCsv').onclick = dashCsv;
   await dashLoad(true);
@@ -4604,7 +4697,7 @@ async function dashLoad(loud) {
   if (Dash.loading) return; Dash.loading = true;
   const stat = $('#dStat');
   try {
-    const out = await Api.call({ a: 'list', k: App.key });
+    const out = await Api.call(Object.assign({ a: 'list' }, authOf()));
     if (!out.ok) throw new Error(out.err || '서버 오류');
     Dash.rows = (out.rows || []).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
     if (stat) stat.textContent = '방금 갱신 (10초마다 자동)';
@@ -4627,13 +4720,13 @@ function dashDraw() {
   if (cfg.mode === 'g') {
     const seen = new Set();                      // 여러 판을 했으면 사람마다 가장 좋은 기록 하나만
     const rk = rankRows(rows.filter((r) => r.m === 'g').map((r) => ({ rid: r.rid, name: r.name, dur: +r.dur, score: +r.score, done: +r.done })), d.kind).filter((r) => (seen.has(r.name) ? false : (seen.add(r.name), true)));
-    html += `<ol class="rank big">${rk.slice(0, 10).map((r, i) => `<li><span class="num">${r.done ? i + 1 : '-'}</span><span>${esc(r.name)}</span><span class="tm">${r.done ? esc(r.dur) + '초' : '미완주'}</span></li>`).join('')}</ol><h2 style="margin:28px 0 10px">전체 기록</h2>`;
+    html += `<ol class="rank big">${rk.slice(0, 10).map((r, i) => `<li><span class="num">${r.done ? i + 1 : '-'}</span><span>${esc(mName(r.name))}</span><span class="tm">${r.done ? esc(r.dur) + '초' : '미완주'}</span></li>`).join('')}</ol><h2 style="margin:28px 0 10px">전체 기록</h2>`;
   }
   list.sort((a, b) => (+a.score) - (+b.score));
   html += `<table class="tbl"><thead><tr><th>학생</th><th>점수</th><th>${d.kind === 'hold' ? '유지' : '횟수'}</th><th>고칠 점</th><th class="hide-s">제출</th><th class="hide-s">답장</th></tr></thead><tbody>${list.map((r) => {
     const dt = parseD(r), k = stuKey(r), n = count.get(k);
     const tags = Object.keys(dt.faults || {}).sort((a, b) => dt.faults[b] - dt.faults[a]).slice(0, 3).map((f) => `<span class="tag">${esc((dt.labels && dt.labels[f]) || f)} ${esc(dt.faults[f])}</span>`).join('') || '<span class="tag ok">없음</span>';
-    return `<tr class="r" data-rid="${esc(r.rid)}" tabindex="0"><td><b>${esc(r.name)}</b><small>${esc(r.sid)}</small></td><td><span class="sc ${+r.score < 60 ? 'low' : ''}">${esc(r.score)}</span></td><td>${d.kind === 'hold' ? esc(r.n) + '초' : `${esc(r.good)}/${esc(r.n)}`}</td><td>${tags}</td><td class="hide-s">${esc(fmtTime(r.ts))}<small>${n > 1 ? n + '번째 제출' : ''}${r.video ? ' 영상' : ''}${dt.src === 'file' ? ' 찍어 둔 영상으로' : ''}</small></td><td class="hide-s">${r.reply ? '보냄' : ''}</td></tr>`;
+    return `<tr class="r" data-rid="${esc(r.rid)}" tabindex="0"><td><b>${esc(mName(r.name))}</b><small>${esc(mSid(r.sid))}</small></td><td><span class="sc ${+r.score < 60 ? 'low' : ''}">${esc(r.score)}</span></td><td>${d.kind === 'hold' ? esc(r.n) + '초' : `${esc(r.good)}/${esc(r.n)}`}</td><td>${tags}</td><td class="hide-s">${esc(fmtTime(r.ts))}<small>${n > 1 ? n + '번째 제출' : ''}${r.video ? ' 영상' : ''}${dt.src === 'file' ? ' 찍어 둔 영상으로' : ''}</small></td><td class="hide-s">${r.reply ? '보냄' : ''}</td></tr>`;
   }).join('')}</tbody></table><p class="note" style="margin-top:8px">학생마다 가장 최근 제출을 보여 줍니다. 줄을 누르면 자세한 기록과 답장 쓰기가 열립니다.</p>`;
   body.innerHTML = html;
   $$('tr.r', body).forEach((tr) => { const open = () => dashDetail(tr.dataset.rid); tr.onclick = open; tr.onkeydown = (e) => { if (e.key === 'Enter') open(); }; });
@@ -4645,7 +4738,7 @@ function dashDetail(rid) {
   const manual = (dt.steps || []).filter((s) => !s.ai);
   const box = document.createElement('div'); box.className = 'sheet'; Dash.sheet = box;
   box.innerHTML = `<div class="sheet-in" role="dialog" aria-modal="true" aria-label="학생 기록">
-    <div class="sheet-h"><div><h2>${esc(r.name)} <span class="note">${esc(r.sid)}</span></h2><p class="note">${esc(fmtTime(r.ts))} 제출, 접수번호 ${esc(r.rid)}</p></div><button class="btn small" id="shX" type="button">닫기</button></div>
+    <div class="sheet-h"><div><h2>${esc(mName(r.name))} <span class="note">${esc(mSid(r.sid))}</span></h2><p class="note">${esc(fmtTime(r.ts))} 제출, 접수번호 ${esc(r.rid)}</p></div><button class="btn small" id="shX" type="button">닫기</button></div>
     ${scoreHead(dt, r.score, r.n, r.good, r.dur)}
     ${r.video ? '<div class="btns" style="margin-top:16px"><button class="btn" id="shVid" type="button">제출한 영상 보기</button></div><div id="shVbox"></div>' : ''}
     ${manual.length ? `<section class="sec"><h2>교수 확인 (AI가 재지 않는 단계)</h2>${manual.map((s) => `<label class="check"><input type="checkbox" data-chk="${esc(s.k)}" ${chk[s.k] ? 'checked' : ''}><span>${esc(s.n)}</span></label>`).join('')}<p class="note" style="margin-top:8px">체크한 내용은 [답장 저장]을 누를 때 함께 저장됩니다.</p></section>` : ''}
@@ -4664,9 +4757,9 @@ function dashDetail(rid) {
   $$('[data-other]', box).forEach((b) => { b.onclick = () => { close(); dashDetail(b.dataset.other); }; });
   $('#shDraft', box).onclick = () => {           // 기록과 자세 해설로 답장 초안을 만든다 (규칙으로 만든 글. 외부 AI를 쓰지 않는다)
     const res = { n: r.n, good: r.good, target: dt.target || cfg.target, faults: dt.faults || {}, extra: dt.extra || {} }, ex = dt.ex;
-    let text = MC.draftFeedback(d, res, r.name);
+    let text = MC.draftFeedback(d, res, mName(r.name));
     if (ex) {
-      const head = MC.draftFeedback(d, Object.assign({}, res, { faults: {} }), r.name).replace(' 지금 자세를 그대로 유지하면 됩니다.', '');
+      const head = MC.draftFeedback(d, Object.assign({}, res, { faults: {} }), mName(r.name)).replace(' 지금 자세를 그대로 유지하면 됩니다.', '');
       text = head + (ex.items && ex.items.length ? ` 고칠 점은 ${ex.items.map((c) => `${c.l} ${c.n}회`).join(', ')}입니다.` : '') + Coach.reply(ex);
     }
     $('#shReply', box).value = text.slice(0, 1500);
@@ -4676,7 +4769,7 @@ function dashDetail(rid) {
     const check = {}; $$('[data-chk]', box).forEach((c) => { check[c.dataset.chk] = c.checked ? 1 : 0; });
     btn.disabled = true;
     try {
-      const out = await Api.retry({ a: 'reply', k: App.key, rid, text, check: JSON.stringify(check) }, 2);
+      const out = await Api.retry(Object.assign({ a: 'reply', rid, text, check: JSON.stringify(check) }, authOf()), 2);
       if (out.ok) { r.reply = text; r.check = JSON.stringify(check); toast('답장을 저장했습니다'); dashDraw(); }
     } catch (e) { toast('저장하지 못했습니다. 다시 시도해 주세요'); }
     btn.disabled = false;
@@ -4685,7 +4778,7 @@ function dashDetail(rid) {
   if (vb) vb.onclick = async () => {
     vb.disabled = true; vb.textContent = '영상을 불러오는 중…';
     try {
-      const out = await Api.call({ a: 'play', k: App.key, rid }, 120000);
+      const out = await Api.call(Object.assign({ a: 'play', rid }, authOf()), 120000);
       if (!out.ok) throw new Error(out.err);
       const url = URL.createObjectURL(b64ToBlob(out.data, out.mime));
       $('#shVbox', box).innerHTML = `<video controls playsinline src="${url}"></video>`;
@@ -4696,10 +4789,75 @@ function dashDetail(rid) {
 function dashCsv() {
   const cfg = App.cfg, safe = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const head = ['제출 시각', '이름', '학번', '방식', '동작', '점수', '횟수', '정확', '시간(초)', '고칠 점', '답장', '접수번호'];
-  const lines = Dash.rows.map((r) => { const dt = parseD(r); const f = Object.keys(dt.faults || {}).map((k) => `${(dt.labels && dt.labels[k]) || k} ${dt.faults[k]}`).join(', '); return [new Date(r.ts).toLocaleString('ko-KR'), r.name, r.sid, MODES[r.m] ? MODES[r.m].name : r.m, r.mo, r.score, r.n, r.good, r.dur, f, r.reply, r.rid].map(safe).join(','); });
+  const lines = Dash.rows.map((r) => { const dt = parseD(r); const f = Object.keys(dt.faults || {}).map((k) => `${(dt.labels && dt.labels[k]) || k} ${dt.faults[k]}`).join(', '); return [new Date(r.ts).toLocaleString('ko-KR'), mName(r.name), mSid(r.sid), MODES[r.m] ? MODES[r.m].name : r.m, r.mo, r.score, r.n, r.good, r.dur, f, r.reply, r.rid].map(safe).join(','); });
   const blob = new Blob(['﻿' + [head.map(safe).join(',')].concat(lines).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${cfg.title.replace(/[\\/:*?"<>|]/g, '_')}_기록.csv`; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* ───────────────────────── 교수: 다른 기기에서 내 수업 기록 불러오기 ───────────────────────── */
+// 만든 링크 목록은 링크를 만든 기기의 브라우저에만 남는다. 학생 기록은 구글 시트에 있으므로,
+// 교수 비밀번호(기록 서버 Code.gs 의 OWNER_PW)를 넣으면 어느 기기에서든 모든 수업의 현황판을 연다. 비밀번호는 이 탭에만 기억한다.
+const Owner = {
+  list: null,
+  pw() { try { return sessionStorage.getItem('mc2_opw') || ''; } catch (e) { return ''; } },
+  keep(pw) { try { if (pw) sessionStorage.setItem('mc2_opw', pw); else sessionStorage.removeItem('mc2_opw'); } catch (e) { /* 무시 */ } },
+  async load(pw) {
+    const out = await Api.call({ a: 'classes', pw });
+    if (!out.ok) throw new Error(out.err || '불러오지 못했습니다');
+    this.list = out.classes || []; return this.list;
+  },
+};
+/** 서버의 수업 요약으로 현황판에 필요한 설정을 만든다. 모범 기준(def)은 링크에만 있으므로, 이름이 같은 준비된 동작이 있으면 그것을 쓴다 */
+function ownerCfg(c) {
+  const preset = Object.keys(MC.MOTIONS).map((k) => MC.MOTIONS[k]).find((m) => m.name === c.mo && m.id !== 'compress');
+  const def = preset || { id: 'mine', name: c.mo || '동작', kind: c.kind || 'rep', unit: c.unit || '회', custom: true, labels: {}, checks: [], comments: {} };
+  return { title: c.title || '(이름 없는 수업)', mode: MODES[c.m] ? c.m : 'p', target: c.target || 0, def, cid: c.cid, raw: '' };
+}
+function openOwnerDash(c, push) {
+  App.owner = { pw: Owner.pw(), cid: c.cid }; App.cfg = ownerCfg(c); App.key = '';
+  if (push !== false) history.pushState({ v: 'owner', cid: c.cid }, '', baseUrl() + '?v=owner&cid=' + encodeURIComponent(c.cid));
+  viewDash();
+}
+const dayKo = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`; };
+const hmKo = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+async function viewOwner() {
+  const q = new URLSearchParams(location.search), want = q.get('cid'), pw0 = Owner.pw();
+  App.owner = null;
+  if (want && pw0 && Api.on) {                       // 새로 고침: 목록을 다시 받아 그 수업을 연다
+    try { const c = (Owner.list || await Owner.load(pw0)).find((x) => x.cid === want); if (c) { openOwnerDash(c, false); return; } } catch (e) { /* 목록 화면으로 */ }
+  }
+  show(`<div class="wrap view">
+    <h1>내 수업 기록 불러오기</h1>
+    <p class="lead">만든 링크 목록은 링크를 만든 기기에만 남지만, 학생이 낸 기록은 교수님의 구글 시트에 모두 있습니다. 교수 비밀번호를 넣으면 이 기기에서 지금까지의 모든 수업 현황판을 열 수 있습니다.</p>
+    <form class="oform" id="oForm" autocomplete="off">
+      <label class="f" for="oPw">교수 비밀번호</label>
+      <div class="orow"><input class="in" id="oPw" type="password" autocomplete="off" value="${esc(pw0)}"><button class="btn main" type="submit" id="oGo">불러오기</button></div>
+      <p class="note">기록 서버(구글 Apps Script)의 Code.gs 맨 위에 적은 OWNER_PW 입니다. 이 탭을 닫으면 잊습니다. 현황판에서는 학생 이름이 처음부터 가려져 있습니다.</p>
+    </form>
+    <div id="oList"></div>
+  </div>`, { where: '교수용', title: '내 수업 기록' });
+  const box = $('#oList'), go = $('#oGo');
+  if (!Api.on) { box.innerHTML = '<div class="empty"><b>기록 서버가 연결되지 않았습니다</b>config.js 의 SERVER_URL 을 확인해 주세요.</div>'; return; }
+  const draw = (list) => {
+    if (!list.length) { box.innerHTML = '<div class="empty"><b>아직 제출된 기록이 없습니다</b>학생이 한 명이라도 제출한 수업만 여기에 나옵니다.</div>'; return; }
+    const groups = []; list.forEach((c) => { const d = dayKo(c.first); let g = groups.find((x) => x[0] === d); if (!g) groups.push(g = [d, []]); g[1].push(c); });
+    box.innerHTML = `<p class="note" style="margin-top:22px">제출이 있는 수업 ${list.length}개 (최근 순). 누르면 현황판이 열립니다.</p>` + groups.map((g) => `<h2 class="oday">${esc(g[0])}</h2><ul class="rows">${g[1].map((c) => `<li><button class="row" type="button" data-cid="${esc(c.cid)}"><span class="oitem"><span class="t">${esc(c.title || '(이름 없는 수업)')}</span><span class="s">${esc(MODES[c.m] ? MODES[c.m].name : c.m)} · ${esc(c.mo)} · 학생 ${esc(c.students)}명 · 제출 ${esc(c.n)}건 · ${hmKo(c.first)}${hmKo(c.last) !== hmKo(c.first) ? '~' + hmKo(c.last) : ''}</span></span><span class="go" aria-hidden="true">현황판</span></button></li>`).join('')}</ul>`).join('');
+    $$('[data-cid]', box).forEach((b) => { b.onclick = () => { const c = list.find((x) => x.cid === b.dataset.cid); if (c) openOwnerDash(c); }; });
+  };
+  const load = async () => {
+    const pw = $('#oPw').value.trim(); if (!pw) { $('#oPw').focus(); return; }
+    go.disabled = true; go.textContent = '불러오는 중…'; box.innerHTML = '';
+    try {
+      const ping = await Api.call({ a: 'ping' });
+      if (!(ping.v >= 4)) throw new Error('기록 서버가 예전 코드입니다. 구글 Apps Script에 새 Code.gs 를 붙여 넣고 새 버전으로 배포해야 이 기능을 쓸 수 있습니다.');
+      if (!ping.owner) throw new Error('교수 비밀번호가 아직 정해지지 않았습니다. Apps Script의 Code.gs 맨 위 OWNER_PW 에 8자 이상의 비밀번호를 적고 새 버전으로 배포해 주세요.');
+      const list = await Owner.load(pw); Owner.keep(pw); draw(list);
+    } catch (e) { Owner.keep(''); box.innerHTML = `<div class="empty"><b>불러오지 못했습니다</b>${esc(e.message || '잠시 뒤 다시 해 주세요.')}</div>`; }
+    go.disabled = false; go.textContent = '불러오기';
+  };
+  $('#oForm').onsubmit = (e) => { e.preventDefault(); load(); };
+  if (pw0) load();
 }
 
 /* ───────────────────────── 학생: 접수번호로 결과 보기 ───────────────────────── */
@@ -4729,6 +4887,7 @@ function route() {
   $$('.modal').forEach((m) => m.remove());
   if (Dash.sheet) { Dash.sheet.remove(); Dash.sheet = null; }
   const q = new URLSearchParams(location.search), st = history.state || {};
+  App.owner = null;
   if (st.v === 'share' && st.link) { viewShare(st.link, st.tlink, false, st.plink, st.pid); return; }
   if (q.get('r')) { viewLookup(q.get('r')); return; }
   if (q.get('c')) {
@@ -4749,6 +4908,17 @@ try { if (navigator.serviceWorker) { const here = new URL('./', location.href).h
 // 왼쪽 위 이름을 누르면 언제나 첫 화면으로 (같은 주소로 다시 들어오면 브라우저가 이전 화면 상태를 되살리는 경우가 있어 직접 처리한다)
 $('#brand').onclick = (e) => { e.preventDefault(); if (Run.on) Run.close(); const q = new URLSearchParams(location.search); if (q.get('c') || q.get('r')) location.href = baseUrl(); else nav('home'); };
 $('#ver').textContent = '버전 ' + VERSION;
+// 맨 위로: 화면을 내렸을 때 오른쪽 아래에 나온다 (학생 촬영 화면에서는 촬영 화면이 덮는다)
+(() => {
+  const b = document.createElement('button'); b.className = 'to-top'; b.id = 'toTop'; b.type = 'button'; b.setAttribute('aria-label', '맨 위로');
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>맨 위로';
+  document.body.appendChild(b);
+  let busy = false;
+  const upd = () => { busy = false; b.classList.toggle('on', window.scrollY > 600); };
+  window.addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(upd); } }, { passive: true });
+  b.onclick = () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  upd();
+})();
 if (CONFIG.WHY_PHOTOS === false) document.body.classList.add('no-lab');   // 연구실 사진을 빼고 그림만
 route();
 
