@@ -649,6 +649,14 @@ textarea.in{min-height:120px;line-height:1.55;resize:vertical}
 @media(min-width:760px){.pros,.limits{grid-template-columns:1fr 1fr}}
 /* 사용법 애니메이션 */
 .tour{margin:16px 0 0}
+.guide .lead{font-size:17px;max-width:46em}
+.guide .tour-cap{min-height:88px}
+.guide .tour-cap b{font-size:22px}
+.guide .tour-cap span:last-child{font-size:17px}
+.guide .how b{font-size:18px}
+.guide .how span{font-size:16px}
+@media(min-width:820px){.guide .gcols{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}}
+@media(max-width:620px){.guide .tour-cap b{font-size:18px}.guide .tour-cap span:last-child{font-size:15px}}
 .tour-stage{position:relative;border:1.5px solid var(--rule);border-radius:8px;overflow:hidden;background:#E9E9EB}
 .tour canvas{display:block;width:100%;aspect-ratio:3/2;height:auto}
 .tour-again{position:absolute;inset:0;display:grid;place-items:center;background:#31343Dcc;border:0}
@@ -2656,6 +2664,9 @@ function viewJudge() {
     const el = document.getElementById(b.dataset.jump); if (el) jumpTo(el, true);
   }; });
   fieldMount();
+  // 주소 끝에 #try 처럼 구역 이름이 있으면 그 구역으로 바로 간다 (사용법·활용 분야의 [예시 영상으로 해 보기])
+  const at = location.hash.slice(1), atEl = /^[\w-]+$/.test(at) && document.getElementById(at);
+  if (atEl) jumpTo(atEl, false);
   loadSamples().then((list) => {
     const box = $('#jSamples'); if (!box) return;
     if (!list.length) { box.innerHTML = '<p class="note">예시 영상이 아직 올라와 있지 않습니다. 가지고 계신 동작 영상을 아래에서 바로 올려 보셔도 됩니다.</p>'; return; }
@@ -2671,11 +2682,12 @@ function viewJudge() {
 /* ───────────────────────── 사용법 ───────────────────────── */
 const ytId = (u) => { const m = String(u).match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/); return m ? m[1] : ''; };
 function viewGuide() {
-  show(`<div class="wrap view">
+  show(`<div class="wrap wide view guide">
     <h1>사용법</h1>
     <p class="lead">교수자가 모범을 올리고, 학생이 따라 하고, 결과가 모이기까지를 1분으로 줄였습니다. 스쿼트로 설명하지만 다른 동작도 순서는 같습니다.</p>
     <div id="gVideos"></div>
     <figure class="tour" id="tour"></figure>
+    <div class="gcols">
     <section class="sec"><h2>만드는 사람 (교수자, 조장)</h2>
       <ol class="how">
         <li><div><b>모범 동작을 폰으로 찍어 둡니다</b><span>폰을 세워 두고 온몸이 나오게, 같은 동작을 3~5번 반복합니다. 멈춘 자세는 사진 한 장이면 됩니다.</span></div></li>
@@ -2693,10 +2705,11 @@ function viewGuide() {
         <li><div><b>결과를 확인합니다</b><span>점수와 고칠 점이 나오고, 접수번호로 교수님 답장을 다시 볼 수 있습니다.</span></div></li>
       </ol>
     </section>
+    </div>
     <div class="btns" style="margin-top:28px"><button class="btn main" id="gUp" type="button">프로젝트 만들기</button><button class="btn" id="gJudge" type="button">예시 영상으로 해 보기</button></div>
   </div>`, { nav: true, page: 'guide', title: '사용법' });
   App.stops.push(Tour.mount($('#tour')));
-  $('#gUp').onclick = () => { Make.pid = null; Make.pname = ''; nav('new'); }; $('#gJudge').onclick = () => nav('judge');
+  $('#gUp').onclick = () => { Make.pid = null; Make.pname = ''; nav('new'); }; $('#gJudge').onclick = () => nav('judge', 'try');
   // 직접 찍은 사용법 영상이 있으면 애니메이션 위에 함께 보여 준다 (config.js 의 TUTORIALS, 또는 저장소의 tutorial.mp4)
   const items = (Array.isArray(CONFIG.TUTORIALS) ? CONFIG.TUTORIALS : []).filter((t) => t && t.src).slice(0, 8);
   if (CONFIG.TUTORIAL_URL) items.push({ title: '사용법 영상', src: CONFIG.TUTORIAL_URL });
@@ -2799,7 +2812,7 @@ function viewUses() {
     </section>
     <div class="btns" style="margin-top:28px"><button class="btn main" id="uUp" type="button">프로젝트 만들기</button><button class="btn" id="uJudge" type="button">예시 영상으로 해 보기</button></div>
   </div>`, { nav: true, page: 'uses', title: '활용 분야' });
-  $('#uUp').onclick = () => { Make.pid = null; Make.pname = ''; nav('new'); }; $('#uJudge').onclick = () => nav('judge');
+  $('#uUp').onclick = () => { Make.pid = null; Make.pname = ''; nav('new'); }; $('#uJudge').onclick = () => nav('judge', 'try');
   $('#uWhy').onclick = (e) => { e.preventDefault(); nav('judge'); };
 }
 
@@ -2812,8 +2825,8 @@ function jumpTo(el, smooth) {
   const fix = () => { if (!el.isConnected) return; const want = parseFloat(getComputedStyle(el).scrollMarginTop) || 0; if (Math.abs(el.getBoundingClientRect().top - want) > 24) go(); };
   go(); (smooth ? [900, 1900] : [60, 250, 800, 1600]).forEach((ms) => setTimeout(fix, ms));
 }
-function nav(v) {
-  if (PAGES[v]) { history.pushState({ v }, '', baseUrl() + '?v=' + v); PAGES[v](); }
+function nav(v, at) {
+  if (PAGES[v]) { history.pushState({ v }, '', baseUrl() + '?v=' + v + (at ? '#' + at : '')); PAGES[v](); }
   else if (v === 'make') { history.pushState({ v: 'make' }, '', baseUrl()); viewMake(); }
   else { history.pushState({ v: 'home' }, '', baseUrl()); viewHome(); }
 }
